@@ -608,7 +608,7 @@ function openWeddingSelector({ pushHistory = true } = {}) {
     activeWeddings.forEach((wedding) => {
       const card = document.createElement("button");
       card.type = "button";
-      card.className = "folder-card group flex flex-col overflow-hidden rounded-sm text-left";
+      card.className = "folder-card group flex flex-col overflow-hidden rounded-xl text-left";
 
       const coverHtml = wedding.coverDriveId
         ? `<img src="${escapeHtml(getDriveThumbnailUrl(wedding.coverDriveId, "w800"))}" alt="${escapeHtml(
@@ -621,12 +621,12 @@ function openWeddingSelector({ pushHistory = true } = {}) {
       card.innerHTML = `
         <div class="folder-cover-stage relative h-48 w-full overflow-hidden">
           ${coverHtml}
-          <span class="photo-overlay-badge absolute right-2.5 top-2.5 rounded-sm px-2 py-0.5 text-[10px] font-medium uppercase">
+          <span class="photo-overlay-badge absolute right-2.5 top-2.5 rounded-md px-2.5 py-0.5 text-[11px] font-medium">
             ${escapeHtml(wedding.date || "Celebration")}
           </span>
         </div>
         <div class="p-4">
-          <h2 class="font-editorial ink-primary text-xl font-normal uppercase tracking-[0.08em]">${escapeHtml(
+          <h2 class="font-editorial ink-primary text-xl font-medium tracking-[0.03em]">${escapeHtml(
             wedding.coupleNames || wedding.id
           )}</h2>
           <p class="ink-muted mt-1 truncate text-xs">${escapeHtml(
@@ -700,7 +700,7 @@ function renderWeddingFoldersView() {
   if (coupleSplitMatch) {
     titleEl.innerHTML = `
       <span class="block">${escapeHtml(coupleSplitMatch[1].trim())}</span>
-      <span class="font-script ink-secondary my-1 block text-3xl font-normal normal-case tracking-normal sm:text-4xl">and</span>
+      <span class="font-script ink-secondary my-0.5 block text-2xl font-normal tracking-normal sm:text-3xl">and</span>
       <span class="block">${escapeHtml(coupleSplitMatch[2].trim())}</span>
     `;
   } else {
@@ -734,7 +734,7 @@ function renderWeddingFoldersView() {
     state.folders.forEach((folder) => {
       const card = document.createElement("button");
       card.type = "button";
-      card.className = "folder-card group flex flex-col overflow-hidden rounded-sm text-left";
+      card.className = "folder-card group flex flex-col overflow-hidden rounded-xl text-left";
 
       const countElId = `folder-count-${folder.id}`;
       const coverWrapId = `folder-cover-${folder.id}`;
@@ -754,13 +754,13 @@ function renderWeddingFoldersView() {
           <div id="${escapeHtml(coverWrapId)}" class="h-full w-full">${initialCoverHtml}</div>
           <span
             id="${escapeHtml(countElId)}"
-            class="photo-overlay-badge absolute right-2.5 top-2.5 rounded-sm px-2 py-0.5 text-[10px] font-medium uppercase"
+            class="photo-overlay-badge absolute right-2.5 top-2.5 rounded-md px-2.5 py-0.5 text-[11px] font-medium"
           >
             Syncing...
           </span>
         </div>
         <div class="p-4">
-          <h3 class="font-editorial ink-primary text-xl font-normal uppercase tracking-[0.1em]">${escapeHtml(folder.name)}</h3>
+          <h3 class="font-editorial ink-primary text-xl font-medium tracking-[0.03em]">${escapeHtml(folder.name)}</h3>
           ${
             folder.subtitle
               ? `<p class="ink-muted mt-0.5 truncate text-xs">${escapeHtml(folder.subtitle)}</p>`
@@ -879,7 +879,7 @@ function renderMediaSkeletons(count) {
   const frag = document.createDocumentFragment();
   for (let i = 0; i < count; i += 1) {
     const sk = document.createElement("div");
-    sk.className = "skeleton aspect-[4/5] rounded-2xl border border-white/5";
+    sk.className = "skeleton aspect-[4/5] rounded-lg";
     frag.appendChild(sk);
   }
   grid.appendChild(frag);
@@ -901,7 +901,7 @@ function renderNextMediaBatch() {
 
     // Performance Rule: NO backdrop-filter on .media-tile or children!
     const tile = document.createElement("div");
-    tile.className = "media-tile group relative aspect-[4/5] cursor-pointer rounded-[3px]";
+    tile.className = "media-tile group relative aspect-[4/5] cursor-pointer rounded-lg";
     tile.dataset.fileId = file.id;
     tile.dataset.index = String(absoluteIndex);
 
@@ -1231,8 +1231,8 @@ function switchAdminTab(tabName) {
   document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
     const active = btn.dataset.adminTab === tabName;
     btn.className = active
-      ? "admin-tab-btn btn-olive shrink-0 rounded-sm px-4 py-2 text-xs font-semibold uppercase tracking-wider"
-      : "admin-tab-btn btn-paper shrink-0 rounded-sm px-4 py-2 text-xs font-semibold uppercase tracking-wider";
+      ? "admin-tab-btn btn-olive shrink-0 rounded-lg px-4 py-2 text-xs font-semibold uppercase tracking-wider"
+      : "admin-tab-btn btn-paper shrink-0 rounded-lg px-4 py-2 text-xs font-semibold uppercase tracking-wider";
   });
 
   ["weddings", "folders", "visitors"].forEach((t) => {

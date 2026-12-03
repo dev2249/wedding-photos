@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
 
@@ -44,7 +44,7 @@
   <header id="app-header" class="editorial-header sticky top-0 z-40">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
       <a href="?" id="header-brand-link" class="min-w-0">
-        <p id="header-brand-title" class="font-editorial ink-primary truncate text-base uppercase tracking-[0.14em] sm:text-lg">
+        <p id="header-brand-title" class="font-editorial ink-primary truncate text-lg font-medium tracking-[0.04em] sm:text-xl">
           Wedding Archive
         </p>
         <p id="header-subtitle" class="sr-only">Gallery</p>
@@ -54,7 +54,7 @@
         <button
           id="btn-theme-switcher"
           type="button"
-          class="btn-paper inline-flex h-9 items-center gap-1.5 rounded-sm px-2.5 text-xs"
+          class="btn-paper inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs"
           title="Switch theme"
           aria-label="Switch color theme"
         >
@@ -65,7 +65,7 @@
         <button
           id="btn-switch-wedding"
           type="button"
-          class="btn-paper hidden h-9 items-center gap-1 rounded-sm px-2.5 text-xs font-medium"
+          class="btn-paper hidden h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-medium"
           title="All Weddings"
         >
           <span>Weddings</span>
@@ -74,12 +74,12 @@
         <button
           id="btn-owner-console"
           type="button"
-          class="btn-olive hidden h-9 items-center rounded-sm px-3 text-[11px]"
+          class="btn-olive hidden h-9 items-center rounded-lg px-3 text-xs"
         >
           Owner
         </button>
 
-        <div id="user-menu" class="hidden h-9 items-center gap-1.5 rounded-sm border border-hairline px-1.5">
+        <div id="user-menu" class="hidden h-9 items-center gap-1.5 rounded-lg border border-hairline px-2">
           <img id="user-avatar" src="" alt="" class="h-6 w-6 rounded-full object-cover" referrerpolicy="no-referrer" />
           <span id="user-name" class="ink-secondary hidden max-w-[90px] truncate text-xs md:inline"></span>
           <button id="btn-sign-out" type="button" class="ink-muted px-1 text-[11px] font-medium uppercase">
@@ -134,17 +134,17 @@
         </svg>
 
         <div class="relative z-10 mx-auto max-w-sm">
-          <h1 class="font-editorial ink-primary text-4xl uppercase tracking-[0.14em] sm:text-5xl">
+          <h1 class="font-editorial ink-primary text-4xl font-medium tracking-[0.04em] sm:text-5xl">
             Wedding<br />Gallery
           </h1>
-          <p id="login-wedding-hint" class="ink-secondary mt-3 text-sm">
+          <p id="login-wedding-hint" class="ink-secondary mt-3 text-sm leading-relaxed">
             Sign in with Google to view photos &amp; videos.
           </p>
 
           <button
             id="btn-google-signin"
             type="button"
-            class="btn-olive mx-auto mt-6 inline-flex min-h-[46px] w-full max-w-xs items-center justify-center gap-3 rounded-sm px-6 text-xs disabled:opacity-60"
+            class="btn-olive mx-auto mt-6 inline-flex min-h-[46px] w-full max-w-xs items-center justify-center gap-3 rounded-lg px-6 text-xs disabled:opacity-60"
           >
             <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white p-0.5">
               <svg class="h-full w-full" viewBox="0 0 24 24">
@@ -169,11 +169,11 @@
           <path d="M95 72c90-42 230-46 340-18 96 24 128 96 92 152-38 58-144 82-254 74-112-8-206-44-216-108-6-42 6-82 38-100z" fill="var(--wash-fill)" />
         </svg>
         <div class="relative z-10 mx-auto max-w-xl">
-          <h1 class="font-editorial ink-primary text-3xl uppercase tracking-[0.14em] sm:text-4xl">
+          <h1 class="font-editorial ink-primary text-3xl font-medium tracking-[0.05em] sm:text-4xl">
             Celebrations
           </h1>
-          <p class="font-script ink-secondary mt-1 text-3xl">Select a wedding</p>
-          <button id="btn-selector-owner-add" type="button" class="btn-olive mt-4 hidden min-h-[40px] rounded-sm px-5 text-xs">
+          <p class="font-script ink-secondary mt-1 text-xl sm:text-2xl">Select a wedding gallery</p>
+          <button id="btn-selector-owner-add" type="button" class="btn-olive mt-4 hidden min-h-[40px] rounded-lg px-5 text-xs">
             + Add Wedding
           </button>
         </div>
@@ -183,8 +183,8 @@
       <div class="band-sage min-h-[60dvh] px-4 py-8 sm:px-6 sm:py-10">
         <div class="mx-auto max-w-5xl">
           <div id="wedding-selector-grid" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
-          <div id="wedding-selector-empty" class="editorial-card hidden rounded-sm p-8 text-center">
-            <p class="font-editorial ink-primary text-xl uppercase tracking-[0.12em]">No Weddings Yet</p>
+          <div id="wedding-selector-empty" class="editorial-card hidden rounded-xl p-8 text-center">
+            <p class="font-editorial ink-primary text-xl font-medium">No Weddings Yet</p>
           </div>
         </div>
       </div>
@@ -199,16 +199,16 @@
         </svg>
 
         <div class="relative z-10 mx-auto max-w-xl">
-          <h1 id="wedding-title" class="font-editorial ink-primary text-4xl uppercase leading-tight tracking-[0.16em] sm:text-5xl"></h1>
-          <p id="wedding-couple" class="font-script ink-secondary mt-2 text-2xl sm:text-3xl"></p>
+          <h1 id="wedding-title" class="font-editorial ink-primary text-4xl font-medium leading-tight tracking-[0.06em] sm:text-5xl"></h1>
+          <p id="wedding-couple" class="font-script ink-secondary mt-2 text-lg sm:text-xl"></p>
 
-          <p class="ink-muted mt-3 text-xs uppercase tracking-[0.18em]">
+          <p class="ink-muted mt-2.5 text-xs font-medium tracking-[0.06em] sm:text-sm">
             <span id="wedding-date-badge"></span>
             <span id="wedding-venue-sep"> · </span>
             <span id="wedding-venue-badge"></span>
           </p>
 
-          <button id="btn-share-wedding" type="button" class="btn-olive mt-5 inline-flex min-h-[40px] items-center justify-center rounded-sm px-6 text-[11px]">
+          <button id="btn-share-wedding" type="button" class="btn-olive mt-5 inline-flex min-h-[40px] items-center justify-center rounded-lg px-6 text-xs">
             Copy Invite Link
           </button>
         </div>
@@ -219,8 +219,8 @@
         <div class="mx-auto max-w-5xl">
           <div id="folders-grid" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
 
-          <div id="folders-empty" class="editorial-card hidden rounded-sm p-8 text-center">
-            <p class="font-editorial ink-primary text-xl uppercase tracking-[0.12em]">No Event Folders Yet</p>
+          <div id="folders-empty" class="editorial-card hidden rounded-xl p-8 text-center">
+            <p class="font-editorial ink-primary text-xl font-medium">No Event Folders Yet</p>
           </div>
         </div>
       </div>
@@ -228,17 +228,17 @@
 
     <!-- VIEW 5: Folder Media Grid -->
     <section id="view-folder-media" class="mx-auto hidden max-w-6xl px-3 pt-4 sm:px-6 sm:pt-6">
-      <div class="editorial-card mb-3 flex flex-wrap items-center justify-between gap-2.5 rounded-sm p-3 sm:p-4">
+      <div class="editorial-card mb-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl p-3 sm:p-4">
         <div class="flex min-w-0 items-center gap-2.5">
           <button
             id="btn-back-to-folders"
             type="button"
-            class="btn-paper inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-sm px-3 text-xs font-medium"
+            class="btn-paper inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-lg px-3 text-xs font-medium"
           >
             ← Folders
           </button>
           <div class="min-w-0">
-            <h2 id="active-folder-title" class="font-editorial ink-primary truncate text-lg uppercase tracking-[0.1em] sm:text-xl"></h2>
+            <h2 id="active-folder-title" class="font-editorial ink-primary truncate text-lg font-medium tracking-[0.03em] sm:text-xl"></h2>
             <p id="active-folder-meta" class="ink-muted truncate text-[11px]"></p>
           </div>
         </div>
@@ -247,7 +247,7 @@
           <button
             id="btn-refresh-folder"
             type="button"
-            class="btn-paper inline-flex h-10 w-10 items-center justify-center rounded-sm"
+            class="btn-paper inline-flex h-10 w-10 items-center justify-center rounded-lg"
             title="Sync from Google Drive"
             aria-label="Sync folder"
           >
@@ -259,7 +259,7 @@
           <button
             id="btn-toggle-select"
             type="button"
-            class="btn-paper inline-flex min-h-[40px] items-center rounded-sm px-3 text-xs font-medium uppercase tracking-wider"
+            class="btn-paper inline-flex min-h-[40px] items-center rounded-lg px-3 text-xs font-medium"
           >
             <span id="toggle-select-label">Select</span>
           </button>
@@ -337,10 +337,10 @@
 
   <!-- Owner Console Modal -->
   <div id="owner-console-modal" data-lenis-prevent class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-0 sm:p-5" role="dialog" aria-modal="true">
-    <div class="owner-shell flex h-[100dvh] w-full max-w-4xl flex-col overflow-hidden sm:h-[86dvh] sm:max-h-[820px] sm:rounded-sm">
+    <div class="owner-shell flex h-[100dvh] w-full max-w-4xl flex-col overflow-hidden sm:h-[86dvh] sm:max-h-[820px] sm:rounded-xl">
       <div class="flex shrink-0 items-center justify-between border-b border-hairline px-4 py-3 sm:px-6">
-        <h2 class="font-editorial ink-primary text-xl uppercase tracking-[0.12em]">Owner Console</h2>
-        <button id="btn-close-owner-console" type="button" class="btn-paper flex h-9 w-9 items-center justify-center rounded-sm" aria-label="Close">
+        <h2 class="font-editorial ink-primary text-xl font-medium tracking-[0.05em]">Owner Console</h2>
+        <button id="btn-close-owner-console" type="button" class="btn-paper flex h-9 w-9 items-center justify-center rounded-lg" aria-label="Close">
           ✕
         </button>
       </div>
