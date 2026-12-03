@@ -1,81 +1,70 @@
 /* ==========================================================================
-   Botanical Cream & Sage Editorial Stationery Design System
-   Inspired by bespoke wedding stationery:
-     Light Mode (Signature): Alabaster Cream (#FBF8F3), Sage Olive (#C3CFAF),
-                             Deep Moss (#4F5740), Ink Charcoal (#262B1F)
-     Dark Mode (Companion):  Deep Forest (#111510), Dusk Sage (#1C2219),
-                             Lichen Sage (#C5D1B2), Cream Ink (#F3EFE6)
-   Performance Rule:
-     NO backdrop-filter on individual gallery grid items (.media-tile) so
-     mobile scrolling stays 60fps smooth on budget Android phones.
+   Minimalist Botanical Cream & Sage Editorial Design System
+   Light Mode (Default): Alabaster Cream (#FBF8F3), Sage Green (#C3CFAF),
+                         Deep Olive (#4F5740), Ink (#262B1F)
+   Dark Mode:            Deep Forest (#111510), Moss Sage (#1E261B),
+                         Lichen (#C5D1B2), Cream Ink (#F3EFE6)
+   Performance Rule: NO backdrop-filter on .media-tile grid items.
    ========================================================================== */
 
 :root {
-  color-scheme: dark;
-  --bg-paper: #111510;
-  --bg-sage-band: #1b2219;
-  --bg-card: rgba(24, 30, 22, 0.88);
-  --bg-card-solid: #181e16;
-  --bg-header: rgba(17, 21, 16, 0.88);
-  --bg-modal: rgba(18, 22, 16, 0.96);
-
-  --ink-primary: #f3efe6;
-  --ink-secondary: #cfd5c5;
-  --ink-muted: #98a28c;
-
-  --sage-accent: #b8c7a3;
-  --olive-solid: #596347;
-  --olive-solid-hover: #697455;
-  --olive-ink: #f8f6f0;
-
-  --wash-fill: rgba(184, 199, 163, 0.12);
-  --wash-fill-soft: rgba(184, 199, 163, 0.07);
-
-  --border-hairline: rgba(197, 209, 178, 0.16);
-  --border-strong: rgba(197, 209, 178, 0.28);
-
-  --shadow-card: 0 14px 36px -12px rgba(0, 0, 0, 0.55);
-  --shadow-card-hover: 0 22px 46px -12px rgba(0, 0, 0, 0.68);
-
-  --tile-bg: #171c15;
-  --tile-img-bg: #1f251c;
-  --input-bg: rgba(12, 15, 11, 0.85);
-  --skeleton-a: rgba(197, 209, 178, 0.06);
-  --skeleton-b: rgba(197, 209, 178, 0.14);
-}
-
-[data-theme="light"] {
   color-scheme: light;
   --bg-paper: #fbf8f3;
   --bg-sage-band: #c3cfaf;
-  --bg-card: rgba(255, 253, 249, 0.92);
-  --bg-card-solid: #fffdf9;
-  --bg-header: rgba(251, 248, 243, 0.92);
-  --bg-modal: rgba(251, 248, 243, 0.98);
+  --bg-card: #fffdf9;
+  --bg-header: rgba(251, 248, 243, 0.94);
 
   --ink-primary: #262b1f;
   --ink-secondary: #434a39;
-  --ink-muted: #666e5a;
+  --ink-muted: #69715d;
 
-  --sage-accent: #525944;
+  --sage-accent: #535a45;
   --olive-solid: #535a45;
-  --olive-solid-hover: #424836;
+  --olive-solid-hover: #3f4534;
   --olive-ink: #fbf8f3;
 
-  --wash-fill: #e7ecde;
-  --wash-fill-soft: #eef2e7;
+  --wash-fill: #e4eadb;
+  --border-hairline: rgba(67, 74, 57, 0.15);
+  --border-strong: rgba(67, 74, 57, 0.28);
 
-  --border-hairline: rgba(67, 74, 57, 0.16);
-  --border-strong: rgba(67, 74, 57, 0.3);
-
-  --shadow-card: 0 10px 30px -10px rgba(58, 64, 46, 0.12);
-  --shadow-card-hover: 0 18px 40px -12px rgba(58, 64, 46, 0.2);
+  --shadow-card: 0 8px 24px -8px rgba(48, 54, 38, 0.14);
+  --shadow-card-hover: 0 16px 34px -10px rgba(48, 54, 38, 0.22);
 
   --tile-bg: #ebe6dc;
   --tile-img-bg: #e2dcd0;
   --input-bg: #ffffff;
   --skeleton-a: rgba(83, 90, 69, 0.08);
   --skeleton-b: rgba(83, 90, 69, 0.16);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-paper: #111510;
+  --bg-sage-band: #1e261b;
+  --bg-card: #181e16;
+  --bg-header: rgba(17, 21, 16, 0.92);
+
+  --ink-primary: #f3efe6;
+  --ink-secondary: #cfd5c5;
+  --ink-muted: #98a28c;
+
+  --sage-accent: #b8c7a3;
+  --olive-solid: #5d684a;
+  --olive-solid-hover: #6d7957;
+  --olive-ink: #f8f6f0;
+
+  --wash-fill: rgba(184, 199, 163, 0.12);
+  --border-hairline: rgba(197, 209, 178, 0.16);
+  --border-strong: rgba(197, 209, 178, 0.28);
+
+  --shadow-card: 0 12px 30px -10px rgba(0, 0, 0, 0.55);
+  --shadow-card-hover: 0 18px 40px -12px rgba(0, 0, 0, 0.68);
+
+  --tile-bg: #171c15;
+  --tile-img-bg: #1f251c;
+  --input-bg: #121610;
+  --skeleton-a: rgba(197, 209, 178, 0.06);
+  --skeleton-b: rgba(197, 209, 178, 0.14);
 }
 
 *,
@@ -119,15 +108,11 @@ body {
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--ink-primary);
   overflow-x: hidden;
-  line-height: 1.55;
+  line-height: 1.5;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Editorial Typography */
-.font-editorial {
-  font-family: "Bodoni Moda", "Cormorant Garamond", Georgia, serif;
-}
-
+.font-editorial,
 .font-display {
   font-family: "Bodoni Moda", "Cormorant Garamond", Georgia, serif;
 }
@@ -136,19 +121,8 @@ body {
   font-family: "Alex Brush", "Cormorant Garamond", cursive;
 }
 
-/* Subtle Paper Texture */
-.paper-grain {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: radial-gradient(var(--ink-primary) 0.6px, transparent 0.6px);
-  background-size: 20px 20px;
-}
-
 /* ==========================================================================
-   Organic Watercolor Wash & Alternating Editorial Bands
+   Editorial Bands & Watercolor Wash
    ========================================================================== */
 
 .watercolor-stage {
@@ -161,7 +135,7 @@ body {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: min(680px, 128vw);
+  width: min(560px, 120vw);
   height: auto;
   pointer-events: none;
   z-index: 0;
@@ -170,23 +144,21 @@ body {
 .band-sage {
   background-color: var(--bg-sage-band);
   color: var(--ink-primary);
-  transition: background-color 0.25s ease;
 }
 
 .band-cream {
   background-color: var(--bg-paper);
   color: var(--ink-primary);
-  transition: background-color 0.25s ease;
 }
 
 /* ==========================================================================
-   Header, Cards & Modals (Major Containers Only)
+   Minimal Header, Cards & Owner Console
    ========================================================================== */
 
 .editorial-header {
   background: var(--bg-header);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -196,27 +168,24 @@ body {
   box-shadow: var(--shadow-card);
 }
 
-.editorial-modal {
-  background: var(--bg-modal);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--border-hairline);
+.owner-shell {
+  background-color: var(--bg-paper);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-card-hover);
 }
 
-/* Editorial Album / Wedding Cards (Sharp fine-art stationery feel) */
+/* Clean Minimalist Album / Wedding Cards */
 .folder-card {
-  position: relative;
-  background: var(--bg-card-solid);
+  background: var(--bg-card);
   border: 1px solid var(--border-hairline);
   box-shadow: var(--shadow-card);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
 }
 
 @media (hover: hover) {
   .folder-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--border-strong);
+    transform: translateY(-3px);
     box-shadow: var(--shadow-card-hover);
   }
 }
@@ -230,21 +199,18 @@ body {
 }
 
 .folder-cover-placeholder {
-  background:
-    radial-gradient(circle at 30% 35%, var(--wash-fill), transparent 65%),
-    linear-gradient(135deg, var(--bg-sage-band), var(--bg-paper));
+  background: linear-gradient(135deg, var(--bg-sage-band), var(--wash-fill));
 }
 
 .folder-placeholder-icon {
   color: var(--sage-accent);
-  opacity: 0.72;
+  opacity: 0.7;
 }
 
 .photo-overlay-badge {
-  background: rgba(38, 43, 31, 0.82);
+  background: rgba(38, 43, 31, 0.78);
   color: #fbf8f3;
-  border: 1px solid rgba(251, 248, 243, 0.22);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
 }
 
 /* ==========================================================================
@@ -254,10 +220,9 @@ body {
 .media-tile {
   position: relative;
   background-color: var(--tile-bg);
-  border: 1px solid var(--border-hairline);
   overflow: hidden;
   contain: layout style paint;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.18s ease;
 }
 
 .media-tile img {
@@ -266,33 +231,23 @@ body {
   object-fit: cover;
   display: block;
   background: var(--tile-img-bg);
-  transition: transform 0.32s ease, opacity 0.25s ease;
-}
-
-@media (hover: hover) {
-  .media-tile:hover img {
-    transform: scale(1.03);
-  }
 }
 
 .media-tile.is-selected {
-  border-color: var(--olive-solid);
-  box-shadow: 0 0 0 2px var(--olive-solid);
+  box-shadow: 0 0 0 2.5px var(--olive-solid);
 }
 
 .media-tile.is-selected img {
   transform: scale(0.94);
 }
 
-/* Solid translucent pill (no backdrop-filter!) */
 .video-badge {
-  background: rgba(24, 28, 20, 0.84);
+  background: rgba(24, 28, 20, 0.82);
   color: #fbf8f3;
-  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .select-ring {
-  background: rgba(24, 28, 20, 0.72);
+  background: rgba(24, 28, 20, 0.65);
   border: 2px solid rgba(255, 255, 255, 0.85);
   color: #ffffff;
 }
@@ -304,16 +259,16 @@ body {
 }
 
 /* ==========================================================================
-   Buttons & Form Controls (Mobile-first 44px touch targets)
+   Buttons & Inputs
    ========================================================================== */
 
 .btn-olive {
   background-color: var(--olive-solid);
   color: var(--olive-ink);
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  transition: background-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .btn-olive:hover {
@@ -325,21 +280,19 @@ body {
 }
 
 .btn-olive:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
-  transform: none;
 }
 
 .btn-paper {
   background-color: transparent;
   border: 1px solid var(--border-strong);
   color: var(--ink-primary);
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
 .btn-paper:hover {
-  background-color: var(--wash-fill-soft);
-  border-color: var(--olive-solid);
+  background-color: var(--wash-fill);
 }
 
 .btn-paper:active {
@@ -351,30 +304,22 @@ body {
   background: var(--input-bg);
   border: 1px solid var(--border-strong);
   border-radius: 4px;
-  padding: 0.7rem 0.9rem;
+  padding: 0.65rem 0.85rem;
   color: var(--ink-primary);
-  font-size: 16px; /* Prevents iOS Safari auto-zoom */
+  font-size: 16px;
   outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 @media (min-width: 640px) {
   .editorial-input {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
   }
-}
-
-.editorial-input::placeholder {
-  color: var(--ink-muted);
-  opacity: 0.75;
 }
 
 .editorial-input:focus {
   border-color: var(--olive-solid);
-  box-shadow: 0 0 0 3px var(--wash-fill);
 }
 
-/* Text Helpers */
 .ink-primary {
   color: var(--ink-primary);
 }
@@ -395,16 +340,10 @@ body {
   border-color: var(--border-hairline);
 }
 
-/* Skeleton Shimmer */
 .skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--skeleton-a) 25%,
-    var(--skeleton-b) 50%,
-    var(--skeleton-a) 75%
-  );
+  background: linear-gradient(90deg, var(--skeleton-a) 25%, var(--skeleton-b) 50%, var(--skeleton-a) 75%);
   background-size: 200% 100%;
-  animation: shimmer 1.4s infinite linear;
+  animation: shimmer 1.3s infinite linear;
 }
 
 @keyframes shimmer {
@@ -416,43 +355,19 @@ body {
   }
 }
 
-/* ==========================================================================
-   Lightbox Modal — Always Dark-Themed in Both Light & Dark Modes
-   ========================================================================== */
-
+/* Lightbox Modal — Always Dark */
 #lightbox-modal {
   background-color: rgba(11, 13, 10, 0.96);
   color: #f3efe6;
 }
 
 #lightbox-modal .lightbox-bar {
-  background: rgba(17, 21, 16, 0.86);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(17, 21, 16, 0.88);
   border-bottom: 1px solid rgba(197, 209, 178, 0.16);
 }
 
 #lightbox-modal .lightbox-nav-btn {
-  background: rgba(17, 21, 16, 0.82);
+  background: rgba(17, 21, 16, 0.84);
   border: 1px solid rgba(197, 209, 178, 0.25);
   color: #f3efe6;
-}
-
-#lightbox-modal .lightbox-nav-btn:hover {
-  background: rgba(89, 99, 71, 0.85);
-}
-
-/* Custom subtle scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--bg-paper);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 9999px;
 }

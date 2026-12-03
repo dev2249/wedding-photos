@@ -122,7 +122,7 @@ function showToast(message, type = "info") {
       ? "border-emerald-700/40 text-emerald-800 dark:text-emerald-200"
       : "border-hairline ink-primary";
 
-  toast.className = `editorial-modal pointer-events-auto rounded-sm border ${borderClass} px-4 py-3 text-xs font-medium shadow-xl transition-all duration-300 sm:text-sm`;
+  toast.className = `owner-shell pointer-events-auto rounded-sm border ${borderClass} px-4 py-3 text-xs font-medium shadow-xl transition-all duration-300 sm:text-sm`;
   toast.textContent = message;
   container.appendChild(toast);
 
@@ -619,30 +619,19 @@ function openWeddingSelector({ pushHistory = true } = {}) {
            </div>`;
 
       card.innerHTML = `
-        <div class="folder-cover-stage relative h-52 w-full overflow-hidden">
+        <div class="folder-cover-stage relative h-48 w-full overflow-hidden">
           ${coverHtml}
-          <span class="photo-overlay-badge absolute right-3 top-3 rounded-sm px-2.5 py-1 text-[10px] font-semibold uppercase">
+          <span class="photo-overlay-badge absolute right-2.5 top-2.5 rounded-sm px-2 py-0.5 text-[10px] font-medium uppercase">
             ${escapeHtml(wedding.date || "Celebration")}
           </span>
         </div>
-        <div class="flex flex-1 flex-col justify-between p-5">
-          <div>
-            <p class="ink-muted text-[10px] font-bold uppercase tracking-[0.2em]">${escapeHtml(
-              wedding.title || "Wedding Gallery"
-            )}</p>
-            <h2 class="font-editorial ink-primary mt-1.5 text-2xl font-normal uppercase tracking-[0.08em]">${escapeHtml(
-              wedding.coupleNames || wedding.id
-            )}</h2>
-            ${
-              wedding.venue
-                ? `<p class="ink-secondary mt-1.5 text-xs">${escapeHtml(wedding.venue)}</p>`
-                : ""
-            }
-          </div>
-          <div class="ink-accent mt-5 flex items-center justify-between border-t border-hairline pt-3 text-[11px] font-semibold uppercase tracking-[0.16em]">
-            <span>Open Gallery</span>
-            <span class="transition-transform group-hover:translate-x-1">→</span>
-          </div>
+        <div class="p-4">
+          <h2 class="font-editorial ink-primary text-xl font-normal uppercase tracking-[0.08em]">${escapeHtml(
+            wedding.coupleNames || wedding.id
+          )}</h2>
+          <p class="ink-muted mt-1 truncate text-xs">${escapeHtml(
+            wedding.venue || wedding.title || "Wedding Gallery"
+          )}</p>
         </div>
       `;
 
@@ -718,12 +707,19 @@ function renderWeddingFoldersView() {
     titleEl.textContent = coupleDisplay;
   }
 
-  $("wedding-couple").textContent = wedding.title && wedding.coupleNames ? wedding.title : "Together in celebration";
-  $("wedding-date-badge").textContent = wedding.date || "Wedding Archive";
-  $("wedding-venue-badge").textContent = wedding.venue || "Private Celebration";
-  const folderCountEl = $("wedding-folder-count");
-  if (folderCountEl) {
-    folderCountEl.textContent = `${state.folders.length} ${state.folders.length === 1 ? "Album" : "Albums"}`;
+  $("wedding-couple").textContent = wedding.title && wedding.coupleNames ? wedding.title : "";
+  $("wedding-date-badge").textContent = wedding.date || "";
+  const venueBadge = $("wedding-venue-badge");
+  const venueSep = $("wedding-venue-sep");
+  if (wedding.venue) {
+    venueBadge.textContent = wedding.venue;
+    venueBadge.classList.remove("hidden");
+    if (venueSep && wedding.date) venueSep.classList.remove("hidden");
+    else if (venueSep) venueSep.classList.add("hidden");
+  } else {
+    venueBadge.textContent = "";
+    venueBadge.classList.add("hidden");
+    if (venueSep) venueSep.classList.add("hidden");
   }
 
   const grid = $("folders-grid");
@@ -754,26 +750,22 @@ function renderWeddingFoldersView() {
            </div>`;
 
       card.innerHTML = `
-        <div class="folder-cover-stage relative h-52 w-full overflow-hidden">
+        <div class="folder-cover-stage relative h-48 w-full overflow-hidden">
           <div id="${escapeHtml(coverWrapId)}" class="h-full w-full">${initialCoverHtml}</div>
           <span
             id="${escapeHtml(countElId)}"
-            class="photo-overlay-badge absolute right-3 top-3 rounded-sm px-2.5 py-1 text-[10px] font-semibold uppercase"
+            class="photo-overlay-badge absolute right-2.5 top-2.5 rounded-sm px-2 py-0.5 text-[10px] font-medium uppercase"
           >
             Syncing...
           </span>
         </div>
-        <div class="flex flex-1 flex-col justify-between p-5">
-          <div>
-            <h3 class="font-editorial ink-primary text-2xl font-normal uppercase tracking-[0.1em]">${escapeHtml(folder.name)}</h3>
-            <p class="ink-muted mt-1 text-xs sm:text-sm">${escapeHtml(
-              folder.subtitle || "Photos & Videos"
-            )}</p>
-          </div>
-          <div class="ink-accent mt-4 flex items-center justify-between border-t border-hairline pt-3 text-[11px] font-semibold uppercase tracking-[0.16em]">
-            <span>View Album</span>
-            <span class="transition-transform group-hover:translate-x-1">→</span>
-          </div>
+        <div class="p-4">
+          <h3 class="font-editorial ink-primary text-xl font-normal uppercase tracking-[0.1em]">${escapeHtml(folder.name)}</h3>
+          ${
+            folder.subtitle
+              ? `<p class="ink-muted mt-0.5 truncate text-xs">${escapeHtml(folder.subtitle)}</p>`
+              : ""
+          }
         </div>
       `;
 
@@ -1704,7 +1696,7 @@ $("admin-visitor-search").addEventListener("input", renderVisitorsTable);
 // ============================================================================
 
 const THEME_STORAGE_KEY = "theme_preference";
-const THEME_MODES = ["system", "light", "dark"];
+const THEME_MODES = ["light", "dark", "system"];
 const themeMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
 const THEME_ICONS = {
@@ -1726,7 +1718,7 @@ function getSavedThemePreference() {
   } catch {
     // Ignore storage access failures
   }
-  return "system";
+  return "light";
 }
 
 function resolveTheme(mode) {

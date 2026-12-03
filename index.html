@@ -4,22 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#fbf8f3" />
-  <title>Wedding Archive — Photo &amp; Video Collection</title>
+  <title>Wedding Archive</title>
 
-  <!-- Fonts: Bodoni Moda (Editorial Serif) + Alex Brush (Script) + Plus Jakarta Sans (UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
 
-  <!-- Prevent theme flash before stylesheet loads -->
+  <!-- Default to Light (Cream & Sage) unless user explicitly chose Dark or System -->
   <script>
     (function () {
       try {
-        var pref = localStorage.getItem("theme_preference") || "system";
-        if (pref !== "light" && pref !== "dark" && pref !== "system") pref = "system";
+        var pref = localStorage.getItem("theme_preference") || "light";
+        if (pref !== "light" && pref !== "dark" && pref !== "system") pref = "light";
         var isDark =
           pref === "dark" ||
           (pref === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -32,114 +31,58 @@
     })();
   </script>
 
-  <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            cream: "#fbf8f3",
-            sage: "#c3cfaf",
-            olive: "#535a45"
-          }
-        }
-      }
-    };
+    tailwind.config = { darkMode: "class" };
   </script>
-
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body class="antialiased selection:bg-[#c3cfaf]/50 selection:text-[#262b1f]">
+<body class="antialiased">
   <canvas id="three-ambient-canvas" aria-hidden="true"></canvas>
-  <div class="paper-grain" aria-hidden="true"></div>
 
-  <!-- =====================================================================
-       Minimal Mobile-First Sticky Header
-       ===================================================================== -->
+  <!-- Minimal Top Header -->
   <header id="app-header" class="editorial-header sticky top-0 z-40">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
-      <div class="flex min-w-0 items-center gap-2.5">
-        <a
-          href="?"
-          id="header-brand-link"
-          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-hairline transition hover:opacity-80"
-          title="All Wedding Celebrations"
-        >
-          <svg class="ink-accent h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-        </a>
-        <div class="min-w-0">
-          <p id="header-brand-title" class="font-editorial ink-primary truncate text-base font-medium uppercase tracking-[0.14em] sm:text-lg">
-            The Archive
-          </p>
-          <p id="header-subtitle" class="ink-muted truncate text-[11px] tracking-wide">
-            Wedding Keepsakes
-          </p>
-        </div>
-      </div>
+      <a href="?" id="header-brand-link" class="min-w-0">
+        <p id="header-brand-title" class="font-editorial ink-primary truncate text-base uppercase tracking-[0.14em] sm:text-lg">
+          Wedding Archive
+        </p>
+        <p id="header-subtitle" class="sr-only">Gallery</p>
+      </a>
 
-      <div class="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-        <!-- Theme Switcher Pill (System / Light / Dark) -->
+      <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <button
           id="btn-theme-switcher"
           type="button"
-          class="btn-paper inline-flex h-10 items-center gap-1.5 rounded-sm px-2.5 text-xs font-medium sm:px-3"
-          title="Theme: System (Click to switch)"
+          class="btn-paper inline-flex h-9 items-center gap-1.5 rounded-sm px-2.5 text-xs"
+          title="Switch theme"
           aria-label="Switch color theme"
         >
-          <span id="theme-switcher-icon" class="ink-accent flex h-4 w-4 items-center justify-center">
-            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-          </span>
-          <span id="theme-switcher-label" class="hidden sm:inline">System</span>
+          <span id="theme-switcher-icon" class="ink-accent flex h-4 w-4 items-center justify-center"></span>
+          <span id="theme-switcher-label" class="hidden sm:inline">Light</span>
         </button>
 
-        <!-- Switch Wedding Button -->
         <button
           id="btn-switch-wedding"
           type="button"
-          class="btn-paper hidden h-10 items-center gap-1.5 rounded-sm px-2.5 text-xs font-medium sm:px-3"
-          title="All Celebrations"
+          class="btn-paper hidden h-9 items-center gap-1 rounded-sm px-2.5 text-xs font-medium"
+          title="All Weddings"
         >
-          <svg class="ink-accent h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-          </svg>
-          <span class="hidden md:inline">Celebrations</span>
+          <span>Weddings</span>
         </button>
 
-        <!-- Owner Console Button (Visible ONLY when user.email is in OWNER_EMAILS) -->
         <button
           id="btn-owner-console"
           type="button"
-          class="btn-olive hidden h-10 items-center gap-1.5 rounded-sm px-3 text-[11px] sm:px-3.5"
+          class="btn-olive hidden h-9 items-center rounded-sm px-3 text-[11px]"
         >
-          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span class="hidden sm:inline">Owner</span>
+          Owner
         </button>
 
-        <!-- Authenticated User Pill -->
-        <div id="user-menu" class="hidden h-10 items-center gap-1.5 rounded-sm border border-hairline px-1.5 sm:px-2">
-          <img
-            id="user-avatar"
-            src=""
-            alt="Guest avatar"
-            class="h-7 w-7 rounded-full object-cover"
-            referrerpolicy="no-referrer"
-          />
-          <span id="user-name" class="ink-secondary hidden max-w-[100px] truncate text-xs font-medium lg:inline"></span>
-          <button
-            id="btn-sign-out"
-            type="button"
-            class="ink-muted rounded-sm px-1.5 py-1 text-[11px] font-semibold uppercase tracking-wider transition hover:opacity-75"
-            title="Sign Out"
-          >
+        <div id="user-menu" class="hidden h-9 items-center gap-1.5 rounded-sm border border-hairline px-1.5">
+          <img id="user-avatar" src="" alt="" class="h-6 w-6 rounded-full object-cover" referrerpolicy="no-referrer" />
+          <span id="user-name" class="ink-secondary hidden max-w-[90px] truncate text-xs md:inline"></span>
+          <button id="btn-sign-out" type="button" class="ink-muted px-1 text-[11px] font-medium uppercase">
             Out
           </button>
         </div>
@@ -147,110 +90,61 @@
     </div>
   </header>
 
-  <!-- =====================================================================
-       Main Content (Full-bleed editorial bands, zero cramped boxed shell)
-       ===================================================================== -->
-  <main class="relative z-10 pb-24">
-    <!-- Config Setup Warning (shown only if placeholders remain) -->
-    <div id="config-warning-banner" class="mx-auto mt-4 hidden max-w-4xl px-4">
-      <div class="editorial-card rounded-sm border-amber-700/40 p-4 text-sm">
-        <p class="font-semibold">Setup Required in config.js</p>
-        <p class="ink-muted mt-0.5 text-xs">
-          Replace the placeholder values for <code>firebaseConfig</code>, <code>GOOGLE_DRIVE_API_KEY</code>, and <code>OWNER_EMAILS</code> in <code>config.js</code>.
-        </p>
+  <main class="relative z-10 pb-20">
+    <!-- Config Setup Warning -->
+    <div id="config-warning-banner" class="mx-auto mt-4 hidden max-w-2xl px-4">
+      <div class="editorial-card rounded-sm p-3 text-xs">
+        Configure <code>firebaseConfig</code>, <code>GOOGLE_DRIVE_API_KEY</code>, and <code>OWNER_EMAILS</code> in <code>config.js</code>.
       </div>
     </div>
 
-    <!-- Global Loading State -->
+    <!-- Loading -->
     <section id="view-loading" class="flex min-h-[70dvh] items-center justify-center px-4">
-      <div class="text-center">
-        <div class="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-hairline border-t-[var(--olive-solid)]"></div>
-        <p class="font-editorial ink-primary mt-4 text-xl uppercase tracking-[0.18em]">Preparing Gallery</p>
-        <p class="font-script ink-muted mt-1 text-2xl">Just a moment...</p>
-      </div>
+      <div class="h-8 w-8 animate-spin rounded-full border-2 border-hairline border-t-[var(--olive-solid)]"></div>
     </section>
 
-    <!-- ===================================================================
-         VIEW 1: In-App Browser / WebView Blocker
-         =================================================================== -->
-    <section id="view-inapp-blocker" class="watercolor-stage mx-auto hidden max-w-xl px-4 py-10 sm:py-16">
-      <div class="editorial-card relative z-10 rounded-sm p-6 sm:p-10">
-        <p class="ink-muted text-[11px] font-semibold uppercase tracking-[0.2em]">
-          Opened in <span id="detected-webview-name">WebView</span> (<span id="detected-webview-label">In-App Browser</span>)
+    <!-- VIEW 1: In-App Browser Blocker -->
+    <section id="view-inapp-blocker" class="mx-auto hidden max-w-md px-4 py-12">
+      <div class="editorial-card rounded-sm p-6 sm:p-8">
+        <p class="ink-muted text-[11px] uppercase tracking-[0.18em]">
+          <span id="detected-webview-name">WebView</span> · <span id="detected-webview-label">In-App Browser</span>
         </p>
-
-        <h1 class="font-editorial ink-primary mt-3 text-3xl uppercase tracking-[0.08em] sm:text-4xl">
+        <h1 class="font-editorial ink-primary mt-2 text-2xl uppercase tracking-[0.08em]">
           Open in Chrome or Safari
         </h1>
-        <p class="ink-secondary mt-3 text-sm leading-relaxed">
-          Google Sign-In blocks embedded app browsers for your account safety. Follow these quick steps to view the wedding photos:
+        <p class="ink-secondary mt-2 text-sm">
+          Tap the top-right <strong>⋮</strong> menu and choose <strong>Open in Chrome / Safari</strong> to sign in with Google.
         </p>
-
-        <div class="mt-6 space-y-3 border-y border-hairline py-4 text-sm">
-          <div class="flex items-start gap-3">
-            <span class="font-editorial ink-accent text-lg font-semibold">01.</span>
-            <p class="ink-primary">Tap the <strong>3 dots (⋮)</strong> in the top-right corner (or Share icon on iPhone).</p>
-          </div>
-          <div class="flex items-start gap-3">
-            <span class="font-editorial ink-accent text-lg font-semibold">02.</span>
-            <p class="ink-primary">Choose <strong>"Open in Chrome"</strong> or <strong>"Open in Safari"</strong>.</p>
-          </div>
-        </div>
-
-        <div class="mt-6 flex flex-col gap-3">
-          <a
-            id="btn-open-chrome-intent"
-            href="#"
-            class="btn-olive flex min-h-[48px] items-center justify-center gap-2 rounded-sm px-5 py-3 text-center text-xs"
-          >
-            Open in Chrome Browser
+        <div class="mt-5 flex flex-col gap-2.5">
+          <a id="btn-open-chrome-intent" href="#" class="btn-olive flex min-h-[44px] items-center justify-center rounded-sm px-4 text-xs">
+            Open in Chrome
           </a>
-          <button
-            id="btn-copy-url-blocker"
-            type="button"
-            class="btn-paper flex min-h-[48px] items-center justify-center gap-2 rounded-sm px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em]"
-          >
-            Copy Gallery Link
+          <button id="btn-copy-url-blocker" type="button" class="btn-paper flex min-h-[44px] items-center justify-center rounded-sm px-4 text-xs font-medium uppercase tracking-wider">
+            Copy Link
           </button>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================
-         VIEW 2: Editorial Stationery Google Sign-In
-         =================================================================== -->
+    <!-- VIEW 2: Minimal Google Sign-In -->
     <section id="view-login" class="hidden">
-      <div class="watercolor-stage band-cream flex min-h-[76dvh] flex-col items-center justify-center px-5 py-12 text-center">
-        <!-- Organic Hand-Painted Watercolor Wash SVG -->
+      <div class="watercolor-stage band-cream flex min-h-[78dvh] flex-col items-center justify-center px-5 py-12 text-center">
         <svg class="watercolor-svg" viewBox="0 0 600 420" fill="none" aria-hidden="true">
-          <path
-            d="M128 84c65-36 164-48 258-24 88 22 152 68 148 134-4 62-44 128-118 156-76 28-198 34-276-10-80-46-102-134-66-196 14-26 30-46 54-60z"
-            fill="var(--wash-fill)"
-          />
-          <path
-            d="M170 52c85-18 205-8 265 44 62 52 54 146-12 204-64 56-190 66-264 20-76-46-88-154-38-216 14-18 30-44 49-52z"
-            fill="var(--wash-fill-soft)"
-          />
+          <path d="M128 84c65-36 164-48 258-24 88 22 152 68 148 134-4 62-44 128-118 156-76 28-198 34-276-10-80-46-102-134-66-196 14-26 30-46 54-60z" fill="var(--wash-fill)" />
         </svg>
 
-        <div class="relative z-10 mx-auto max-w-md">
-          <p class="ink-muted text-[11px] font-semibold uppercase tracking-[0.26em]">
-            Private Guest Invitation
-          </p>
-          <h1 class="font-editorial ink-primary mt-4 text-4xl font-normal uppercase tracking-[0.14em] sm:text-5xl">
-            Wedding<br />Archive
+        <div class="relative z-10 mx-auto max-w-sm">
+          <h1 class="font-editorial ink-primary text-4xl uppercase tracking-[0.14em] sm:text-5xl">
+            Wedding<br />Gallery
           </h1>
-          <p class="font-script ink-secondary mt-3 text-3xl sm:text-4xl">
-            Relive every cherished moment
-          </p>
-          <p id="login-wedding-hint" class="ink-secondary mx-auto mt-4 max-w-sm text-sm leading-relaxed">
-            Sign in with your Google account to unlock high-resolution wedding photos and full HD videos.
+          <p id="login-wedding-hint" class="ink-secondary mt-3 text-sm">
+            Sign in with Google to view photos &amp; videos.
           </p>
 
           <button
             id="btn-google-signin"
             type="button"
-            class="btn-olive mx-auto mt-7 inline-flex min-h-[48px] w-full max-w-xs items-center justify-center gap-3 rounded-sm px-6 py-3.5 text-xs shadow-sm disabled:opacity-60"
+            class="btn-olive mx-auto mt-6 inline-flex min-h-[46px] w-full max-w-xs items-center justify-center gap-3 rounded-sm px-6 text-xs disabled:opacity-60"
           >
             <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white p-0.5">
               <svg class="h-full w-full" viewBox="0 0 24 24">
@@ -263,509 +157,333 @@
             <span>Continue with Google</span>
           </button>
 
-          <p id="login-error" class="mt-4 hidden rounded-sm border border-rose-700/35 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-200"></p>
-
-          <p class="ink-muted mt-6 text-[11px] tracking-wide">
-            Your name &amp; email are noted only in the couple's private guestbook.
-          </p>
+          <p id="login-error" class="mt-3 hidden rounded-sm border border-rose-700/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-200"></p>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================
-         VIEW 3: Select Wedding Celebration (When no ?wedding= parameter)
-         =================================================================== -->
+    <!-- VIEW 3: Select Wedding Celebration -->
     <section id="view-wedding-selector" class="hidden">
-      <!-- Cream Editorial Header Band -->
-      <div class="watercolor-stage band-cream px-5 py-10 text-center sm:py-14">
+      <div class="watercolor-stage band-cream px-5 py-8 text-center sm:py-12">
         <svg class="watercolor-svg" viewBox="0 0 600 320" fill="none" aria-hidden="true">
-          <path
-            d="M95 72c90-42 230-46 340-18 96 24 128 96 92 152-38 58-144 82-254 74-112-8-206-44-216-108-6-42 6-82 38-100z"
-            fill="var(--wash-fill)"
-          />
+          <path d="M95 72c90-42 230-46 340-18 96 24 128 96 92 152-38 58-144 82-254 74-112-8-206-44-216-108-6-42 6-82 38-100z" fill="var(--wash-fill)" />
         </svg>
-
-        <div class="relative z-10 mx-auto max-w-2xl">
-          <p class="ink-muted text-[11px] font-semibold uppercase tracking-[0.26em]">
-            Curated Collections
-          </p>
-          <h1 class="font-editorial ink-primary mt-2 text-3xl font-normal uppercase tracking-[0.14em] sm:text-5xl">
-            Our Celebrations
+        <div class="relative z-10 mx-auto max-w-xl">
+          <h1 class="font-editorial ink-primary text-3xl uppercase tracking-[0.14em] sm:text-4xl">
+            Celebrations
           </h1>
-          <p class="font-script ink-secondary mt-2 text-3xl sm:text-4xl">
-            Select a wedding gallery to explore
-          </p>
-          <button
-            id="btn-selector-owner-add"
-            type="button"
-            class="btn-olive mt-5 hidden min-h-[42px] items-center gap-2 rounded-sm px-5 py-2.5 text-xs"
-          >
+          <p class="font-script ink-secondary mt-1 text-3xl">Select a wedding</p>
+          <button id="btn-selector-owner-add" type="button" class="btn-olive mt-4 hidden min-h-[40px] rounded-sm px-5 text-xs">
             + Add Wedding
           </button>
         </div>
       </div>
 
-      <!-- Botanical Sage Band with Wedding Cards -->
-      <div class="band-sage px-4 py-8 sm:px-6 sm:py-12">
-        <div class="mx-auto max-w-6xl">
-          <div id="wedding-selector-grid" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
-
-          <div id="wedding-selector-empty" class="editorial-card hidden rounded-sm p-10 text-center">
-            <p class="font-editorial ink-primary text-2xl uppercase tracking-[0.14em]">No Celebrations Published</p>
-            <p class="ink-muted mt-2 text-sm">
-              The gallery owner hasn't published any active weddings yet.
-            </p>
+      <!-- Sage Green Band for Wedding Cards -->
+      <div class="band-sage min-h-[60dvh] px-4 py-8 sm:px-6 sm:py-10">
+        <div class="mx-auto max-w-5xl">
+          <div id="wedding-selector-grid" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+          <div id="wedding-selector-empty" class="editorial-card hidden rounded-sm p-8 text-center">
+            <p class="font-editorial ink-primary text-xl uppercase tracking-[0.12em]">No Weddings Yet</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================
-         VIEW 4: Wedding Event Folders (Editorial Stationery Hero + Sage Band + Albums)
-         =================================================================== -->
+    <!-- VIEW 4: Wedding Hero (Cream) + Event Folders (Sage Green Band) -->
     <section id="view-wedding-folders" class="hidden">
-      <!-- Band 1: Cream Hero with Watercolor Brushstroke (ELLIS and FRANKIE style) -->
-      <div class="watercolor-stage band-cream px-5 py-10 text-center sm:py-14">
+      <!-- Minimal Cream Hero with Watercolor Wash -->
+      <div class="watercolor-stage band-cream px-5 py-8 text-center sm:py-12">
         <svg class="watercolor-svg" viewBox="0 0 600 420" fill="none" aria-hidden="true">
-          <path
-            d="M112 78c74-42 184-52 288-26 98 24 152 76 144 144-8 66-58 134-142 160-86 26-214 28-288-16-78-46-96-138-58-198 16-24 34-50 56-64z"
-            fill="var(--wash-fill)"
-          />
-          <path
-            d="M158 58c84-16 196-6 254 46 58 52 50 142-14 198-64 56-184 64-254 18-72-46-84-150-36-210 14-18 28-44 50-52z"
-            fill="var(--wash-fill-soft)"
-          />
+          <path d="M112 78c74-42 184-52 288-26 98 24 152 76 144 144-8 66-58 134-142 160-86 26-214 28-288-16-78-46-96-138-58-198 16-24 34-50 56-64z" fill="var(--wash-fill)" />
         </svg>
 
-        <div class="relative z-10 mx-auto max-w-2xl">
-          <h1 id="wedding-title" class="font-editorial ink-primary text-4xl font-normal uppercase leading-tight tracking-[0.16em] sm:text-6xl"></h1>
-          <p id="wedding-couple" class="font-script ink-secondary mt-3 text-3xl sm:text-4xl"></p>
+        <div class="relative z-10 mx-auto max-w-xl">
+          <h1 id="wedding-title" class="font-editorial ink-primary text-4xl uppercase leading-tight tracking-[0.16em] sm:text-5xl"></h1>
+          <p id="wedding-couple" class="font-script ink-secondary mt-2 text-2xl sm:text-3xl"></p>
 
-          <div class="mt-6 flex justify-center">
-            <button
-              id="btn-share-wedding"
-              type="button"
-              class="btn-olive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm px-7 py-2.5 text-[11px]"
-            >
-              <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-              </svg>
-              Copy Invite Link
-            </button>
-          </div>
+          <p class="ink-muted mt-3 text-xs uppercase tracking-[0.18em]">
+            <span id="wedding-date-badge"></span>
+            <span id="wedding-venue-sep"> · </span>
+            <span id="wedding-venue-badge"></span>
+          </p>
+
+          <button id="btn-share-wedding" type="button" class="btn-olive mt-5 inline-flex min-h-[40px] items-center justify-center rounded-sm px-6 text-[11px]">
+            Copy Invite Link
+          </button>
         </div>
       </div>
 
-      <!-- Band 2: Sage Details Band (WHEN / WHERE / ALBUMS) -->
-      <div class="band-sage px-4 py-8 sm:px-6 sm:py-10">
-        <div class="mx-auto max-w-4xl text-center">
-          <p class="font-editorial ink-primary text-xl uppercase tracking-[0.2em] sm:text-2xl">
-            Our Wedding
-          </p>
-
-          <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-6">
-            <div>
-              <p class="ink-secondary text-[10px] font-bold uppercase tracking-[0.22em]">When</p>
-              <p id="wedding-date-badge" class="ink-primary mt-1 text-sm font-medium"></p>
-            </div>
-            <div>
-              <p class="ink-secondary text-[10px] font-bold uppercase tracking-[0.22em]">Where</p>
-              <p id="wedding-venue-badge" class="ink-primary mt-1 text-sm font-medium">Private Celebration</p>
-            </div>
-            <div>
-              <p class="ink-secondary text-[10px] font-bold uppercase tracking-[0.22em]">Gallery</p>
-              <p id="wedding-folder-count" class="ink-primary mt-1 text-sm font-medium">Event Collections</p>
-            </div>
-          </div>
-
-          <p class="font-script ink-primary mt-6 text-2xl sm:text-3xl">
-            We hope you enjoy reliving this day with us!
-          </p>
-        </div>
-      </div>
-
-      <!-- Band 3: Cream Paper — Event Folder Cards (No top category tabs) -->
-      <div class="band-cream px-4 py-8 sm:px-6 sm:py-12">
-        <div class="mx-auto max-w-6xl">
-          <div class="mb-6 text-center sm:mb-8">
-            <p class="ink-muted text-[10px] font-bold uppercase tracking-[0.24em]">Select Ceremony</p>
-            <h2 class="font-editorial ink-primary mt-1 text-2xl uppercase tracking-[0.16em] sm:text-3xl">
-              Event Albums
-            </h2>
-          </div>
-
+      <!-- Botanical Sage Green Band directly wrapping Event Album Folders -->
+      <div class="band-sage min-h-[55dvh] px-4 py-8 sm:px-6 sm:py-10">
+        <div class="mx-auto max-w-5xl">
           <div id="folders-grid" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
 
-          <div id="folders-empty" class="editorial-card hidden rounded-sm p-10 text-center">
-            <p class="font-editorial ink-primary text-2xl uppercase tracking-[0.14em]">No Event Albums Yet</p>
-            <p class="ink-muted mt-2 text-sm">
-              Ceremony albums for this wedding will appear here once added by the owner.
-            </p>
+          <div id="folders-empty" class="editorial-card hidden rounded-sm p-8 text-center">
+            <p class="font-editorial ink-primary text-xl uppercase tracking-[0.12em]">No Event Folders Yet</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================
-         VIEW 5: Folder Media Grid (Mobile-First, Zero backdrop-filter on tiles)
-         =================================================================== -->
-    <section id="view-folder-media" class="mx-auto hidden max-w-7xl px-3 pt-4 sm:px-6 sm:pt-6">
-      <!-- Folder Navigation & Action Toolbar -->
-      <div class="editorial-card mb-4 flex flex-col justify-between gap-3 rounded-sm p-3.5 sm:flex-row sm:items-center sm:p-5">
-        <div class="flex items-center gap-3">
+    <!-- VIEW 5: Folder Media Grid -->
+    <section id="view-folder-media" class="mx-auto hidden max-w-6xl px-3 pt-4 sm:px-6 sm:pt-6">
+      <div class="editorial-card mb-3 flex flex-wrap items-center justify-between gap-2.5 rounded-sm p-3 sm:p-4">
+        <div class="flex min-w-0 items-center gap-2.5">
           <button
             id="btn-back-to-folders"
             type="button"
-            class="btn-paper inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-sm px-3 text-xs font-semibold uppercase tracking-wider"
+            class="btn-paper inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-sm px-3 text-xs font-medium"
           >
-            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-            Back to Folders
+            ← Folders
           </button>
-
           <div class="min-w-0">
-            <h2 id="active-folder-title" class="font-editorial ink-primary truncate text-xl uppercase tracking-[0.1em] sm:text-2xl"></h2>
-            <p id="active-folder-meta" class="ink-muted truncate text-xs"></p>
+            <h2 id="active-folder-title" class="font-editorial ink-primary truncate text-lg uppercase tracking-[0.1em] sm:text-xl"></h2>
+            <p id="active-folder-meta" class="ink-muted truncate text-[11px]"></p>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+        <div class="flex shrink-0 items-center gap-2">
           <button
             id="btn-refresh-folder"
             type="button"
-            class="btn-paper inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-sm px-3 text-xs font-semibold uppercase tracking-wider"
-            title="Bypass 20-min cache and re-sync from Google Drive"
+            class="btn-paper inline-flex h-10 w-10 items-center justify-center rounded-sm"
+            title="Sync from Google Drive"
+            aria-label="Sync folder"
           >
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            Sync
           </button>
 
           <button
             id="btn-toggle-select"
             type="button"
-            class="btn-paper inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-sm px-3.5 text-xs font-semibold uppercase tracking-wider"
+            class="btn-paper inline-flex min-h-[40px] items-center rounded-sm px-3 text-xs font-medium uppercase tracking-wider"
           >
-            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span id="toggle-select-label">Select Multiple</span>
+            <span id="toggle-select-label">Select</span>
           </button>
         </div>
       </div>
 
-      <!-- Drive Error State -->
-      <div id="media-error-box" class="editorial-card mb-4 hidden rounded-sm border-rose-700/35 p-6 text-center">
-        <p class="font-semibold text-rose-700 dark:text-rose-200">Unable to Load Drive Folder</p>
+      <div id="media-error-box" class="editorial-card mb-4 hidden rounded-sm p-5 text-center">
+        <p class="text-sm font-semibold text-rose-700 dark:text-rose-200">Unable to Load Drive Folder</p>
         <p id="media-error-text" class="ink-muted mt-1 text-xs"></p>
       </div>
 
-      <!-- Media Grid (NO backdrop-filter on tiles for 60fps Android scrolling!) -->
+      <!-- 2-column mobile grid, zero backdrop-filter -->
       <div id="media-grid" class="grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5"></div>
 
-      <!-- Empty Folder State -->
-      <div id="media-empty-box" class="editorial-card hidden rounded-sm p-10 text-center">
-        <p class="font-editorial ink-primary text-2xl uppercase tracking-[0.12em]">Folder is Empty</p>
-        <p class="ink-muted mt-1 text-sm">No photos or videos were found inside this Google Drive folder.</p>
+      <div id="media-empty-box" class="editorial-card hidden rounded-sm p-8 text-center">
+        <p class="ink-muted text-sm">No photos or videos found in this folder.</p>
       </div>
 
-      <!-- Pagination Load More -->
-      <div id="load-more-wrap" class="hidden pb-6 pt-6 text-center">
-        <button
-          id="btn-load-more"
-          type="button"
-          class="btn-olive inline-flex min-h-[48px] items-center gap-2 rounded-sm px-8 py-3 text-xs"
-        >
+      <div id="load-more-wrap" class="hidden py-6 text-center">
+        <button id="btn-load-more" type="button" class="btn-olive inline-flex min-h-[44px] items-center gap-2 rounded-sm px-7 text-xs">
           <span>Load More</span>
-          <span id="load-more-count" class="rounded-sm bg-black/20 px-2 py-0.5 text-[11px]"></span>
+          <span id="load-more-count" class="opacity-80"></span>
         </button>
       </div>
     </section>
   </main>
 
-  <!-- =====================================================================
-       Multi-Select Floating Bulk Download Bar (Safe-area mobile optimized)
-       ===================================================================== -->
-  <div id="bulk-action-bar" class="fixed inset-x-0 bottom-3 z-40 mx-auto hidden max-w-2xl px-3 pb-[env(safe-area-inset-bottom)]">
-    <div class="editorial-modal flex flex-wrap items-center justify-between gap-3 rounded-sm px-4 py-3 shadow-2xl">
-      <div class="flex items-center gap-3">
-        <span id="bulk-selected-count" class="bg-[#535a45] px-2.5 py-1 text-xs font-semibold text-[#fbf8f3]">0 selected</span>
-        <button id="btn-select-all-loaded" type="button" class="ink-primary text-xs font-medium underline underline-offset-4">
-          Select All
-        </button>
-        <button id="btn-clear-selection" type="button" class="ink-muted text-xs font-medium hover:underline">
-          Clear
-        </button>
+  <!-- Bulk Download Bar -->
+  <div id="bulk-action-bar" class="fixed inset-x-0 bottom-3 z-40 mx-auto hidden max-w-xl px-3 pb-[env(safe-area-inset-bottom)]">
+    <div class="owner-shell flex flex-wrap items-center justify-between gap-2 rounded-sm px-3.5 py-2.5">
+      <div class="flex items-center gap-3 text-xs">
+        <span id="bulk-selected-count" class="font-semibold">0 selected</span>
+        <button id="btn-select-all-loaded" type="button" class="underline underline-offset-2">All</button>
+        <button id="btn-clear-selection" type="button" class="ink-muted">Clear</button>
       </div>
-
-      <button
-        id="btn-bulk-download"
-        type="button"
-        class="btn-olive inline-flex min-h-[42px] items-center gap-2 rounded-sm px-4 py-2 text-xs"
-      >
-        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-        </svg>
-        <span id="bulk-download-label">Download Selected</span>
+      <button id="btn-bulk-download" type="button" class="btn-olive min-h-[38px] rounded-sm px-4 text-xs">
+        <span id="bulk-download-label">Download</span>
       </button>
     </div>
   </div>
 
-  <!-- =====================================================================
-       Lightbox Modal (Always Dark-Themed in Both Light & Dark Modes)
-       ===================================================================== -->
+  <!-- Lightbox Modal -->
   <div id="lightbox-modal" data-lenis-prevent class="fixed inset-0 z-50 hidden flex-col" role="dialog" aria-modal="true">
-    <!-- Top Bar -->
-    <div class="lightbox-bar flex items-center justify-between gap-2 px-3 py-3 sm:px-6">
+    <div class="lightbox-bar flex items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
       <div class="min-w-0">
-        <p id="lightbox-filename" class="truncate text-xs font-medium text-[#f3efe6] sm:text-sm"></p>
+        <p id="lightbox-filename" class="truncate text-xs font-medium text-[#f3efe6]"></p>
         <p id="lightbox-counter" class="text-[11px] text-[#98a28c]"></p>
       </div>
-
       <div class="flex shrink-0 items-center gap-2">
         <a
           id="lightbox-download-btn"
           href="#"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex min-h-[40px] items-center gap-1.5 rounded-sm bg-[#596347] px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-[#fbf8f3] transition hover:bg-[#697455] sm:px-4"
+          class="inline-flex min-h-[38px] items-center rounded-sm bg-[#596347] px-3 text-[11px] font-semibold uppercase tracking-wider text-[#fbf8f3]"
         >
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          <span class="hidden sm:inline">Download Original HD</span>
-          <span class="sm:hidden">HD Save</span>
+          Download HD
         </a>
-
-        <button
-          id="lightbox-close-btn"
-          type="button"
-          class="lightbox-nav-btn flex h-10 w-10 items-center justify-center rounded-sm"
-          aria-label="Close lightbox"
-        >
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+        <button id="lightbox-close-btn" type="button" class="lightbox-nav-btn flex h-9 w-9 items-center justify-center rounded-sm" aria-label="Close">
+          ✕
         </button>
       </div>
     </div>
 
-    <!-- Media Stage -->
     <div class="relative flex flex-1 items-center justify-center overflow-hidden p-2 sm:p-6">
-      <button
-        id="lightbox-prev-btn"
-        type="button"
-        class="lightbox-nav-btn absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full sm:left-5"
-        aria-label="Previous item"
-      >
-        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-        </svg>
+      <button id="lightbox-prev-btn" type="button" class="lightbox-nav-btn absolute left-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full sm:left-4" aria-label="Previous">
+        ‹
       </button>
-
       <div id="lightbox-stage" class="flex h-full w-full max-w-5xl items-center justify-center"></div>
-
-      <button
-        id="lightbox-next-btn"
-        type="button"
-        class="lightbox-nav-btn absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full sm:right-5"
-        aria-label="Next item"
-      >
-        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-        </svg>
+      <button id="lightbox-next-btn" type="button" class="lightbox-nav-btn absolute right-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full sm:right-4" aria-label="Next">
+        ›
       </button>
     </div>
   </div>
 
-  <!-- =====================================================================
-       Owner Console Modal (Mobile-first Full Sheet -> Desktop Dialog)
-       ===================================================================== -->
+  <!-- Owner Console Modal -->
   <div id="owner-console-modal" data-lenis-prevent class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-0 sm:p-5" role="dialog" aria-modal="true">
-    <div class="editorial-modal flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden sm:h-auto sm:max-h-[90dvh] sm:rounded-sm">
-      <!-- Modal Header -->
-      <div class="flex items-center justify-between border-b border-hairline px-4 py-3.5 sm:px-6">
-        <div>
-          <p class="ink-muted text-[10px] font-bold uppercase tracking-[0.22em]">Photographer &amp; Co-Owners</p>
-          <h2 class="font-editorial ink-primary text-2xl uppercase tracking-[0.12em]">Owner Console</h2>
-        </div>
-        <button id="btn-close-owner-console" type="button" class="btn-paper flex h-10 w-10 items-center justify-center rounded-sm">
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
+    <div class="owner-shell flex h-[100dvh] w-full max-w-4xl flex-col overflow-hidden sm:h-[86dvh] sm:max-h-[820px] sm:rounded-sm">
+      <div class="flex shrink-0 items-center justify-between border-b border-hairline px-4 py-3 sm:px-6">
+        <h2 class="font-editorial ink-primary text-xl uppercase tracking-[0.12em]">Owner Console</h2>
+        <button id="btn-close-owner-console" type="button" class="btn-paper flex h-9 w-9 items-center justify-center rounded-sm" aria-label="Close">
+          ✕
         </button>
       </div>
 
-      <!-- 3 Admin Tabs -->
-      <div class="flex gap-2 overflow-x-auto border-b border-hairline px-4 py-3 sm:px-6">
-        <button data-admin-tab="weddings" class="admin-tab-btn shrink-0 rounded-sm px-4 py-2 text-xs font-semibold uppercase tracking-wider">
-          1. Weddings
+      <div class="flex shrink-0 gap-2 overflow-x-auto border-b border-hairline px-4 py-2.5 sm:px-6">
+        <button data-admin-tab="weddings" class="admin-tab-btn shrink-0 rounded-sm px-3.5 py-2 text-xs font-semibold uppercase tracking-wider">
+          Weddings
         </button>
-        <button data-admin-tab="folders" class="admin-tab-btn shrink-0 rounded-sm px-4 py-2 text-xs font-semibold uppercase tracking-wider">
-          2. Event Folders
+        <button data-admin-tab="folders" class="admin-tab-btn shrink-0 rounded-sm px-3.5 py-2 text-xs font-semibold uppercase tracking-wider">
+          Folders
         </button>
-        <button data-admin-tab="visitors" class="admin-tab-btn shrink-0 rounded-sm px-4 py-2 text-xs font-semibold uppercase tracking-wider">
-          3. Guest Logs
+        <button data-admin-tab="visitors" class="admin-tab-btn shrink-0 rounded-sm px-3.5 py-2 text-xs font-semibold uppercase tracking-wider">
+          Guests
         </button>
       </div>
 
-      <!-- Tab Panels -->
-      <div class="flex-1 overflow-y-auto p-4 sm:p-6">
-        <!-- TAB 1: MANAGE WEDDINGS -->
-        <div id="admin-tab-weddings" class="space-y-6">
-          <form id="form-wedding" class="editorial-card rounded-sm p-4 sm:p-5">
-            <div class="mb-4 flex items-center justify-between">
-              <h3 id="wedding-form-heading" class="font-editorial ink-primary text-lg uppercase tracking-wider">Create New Wedding</h3>
-              <button id="btn-reset-wedding-form" type="button" class="ink-muted hidden text-xs underline">
-                Cancel Edit
-              </button>
+      <div class="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+        <!-- TAB 1: WEDDINGS -->
+        <div id="admin-tab-weddings" class="space-y-5">
+          <form id="form-wedding" class="editorial-card rounded-sm p-4">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 id="wedding-form-heading" class="text-xs font-semibold uppercase tracking-wider">Add Wedding</h3>
+              <button id="btn-reset-wedding-form" type="button" class="ink-muted hidden text-xs underline">Cancel</button>
             </div>
             <input type="hidden" id="wedding-edit-mode" value="" />
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label class="ink-secondary mb-1.5 block text-xs font-semibold uppercase tracking-wider">Wedding Slug ID *</label>
-                <input id="input-wedding-slug" type="text" required placeholder="e.g. sharma-wedding" class="editorial-input" />
-                <p class="ink-muted mt-1 text-[11px]">QR URL: <code>?wedding=slug</code></p>
+                <label class="ink-secondary mb-1 block text-xs">Slug ID *</label>
+                <input id="input-wedding-slug" type="text" required placeholder="sharma-wedding" class="editorial-input" />
               </div>
               <div>
-                <label class="ink-secondary mb-1.5 block text-xs font-semibold uppercase tracking-wider">Wedding Title / Tagline *</label>
-                <input id="input-wedding-title" type="text" required placeholder="e.g. We're getting hitched!" class="editorial-input" />
+                <label class="ink-secondary mb-1 block text-xs">Tagline *</label>
+                <input id="input-wedding-title" type="text" required placeholder="We're getting hitched!" class="editorial-input" />
               </div>
               <div>
-                <label class="ink-secondary mb-1.5 block text-xs font-semibold uppercase tracking-wider">Couple Names *</label>
-                <input id="input-wedding-couple" type="text" required placeholder="e.g. Aarav &amp; Ananya" class="editorial-input" />
+                <label class="ink-secondary mb-1 block text-xs">Couple Names *</label>
+                <input id="input-wedding-couple" type="text" required placeholder="Aarav &amp; Ananya" class="editorial-input" />
               </div>
               <div>
-                <label class="ink-secondary mb-1.5 block text-xs font-semibold uppercase tracking-wider">Wedding Date *</label>
-                <input id="input-wedding-date" type="text" required placeholder="e.g. December 14, 2026" class="editorial-input" />
+                <label class="ink-secondary mb-1 block text-xs">Date *</label>
+                <input id="input-wedding-date" type="text" required placeholder="December 14, 2026" class="editorial-input" />
               </div>
               <div>
-                <label class="ink-secondary mb-1.5 block text-xs font-semibold uppercase tracking-wider">Venue</label>
-                <input id="input-wedding-venue" type="text" placeholder="e.g. Taj Lake Palace, Udaipur" class="editorial-input" />
+                <label class="ink-secondary mb-1 block text-xs">Venue</label>
+                <input id="input-wedding-venue" type="text" placeholder="Udaipur" class="editorial-input" />
               </div>
               <div>
-                <label class="ink-secondary mb-1.5 block text-xs font-semibold uppercase tracking-wider">Cover Photo Drive Link (Optional)</label>
+                <label class="ink-secondary mb-1 block text-xs">Cover Drive Link</label>
                 <input id="input-wedding-cover" type="text" placeholder="https://drive.google.com/file/d/..." class="editorial-input" />
               </div>
             </div>
 
-            <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
-              <label class="ink-primary inline-flex cursor-pointer items-center gap-2 text-xs">
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <label class="inline-flex cursor-pointer items-center gap-2 text-xs">
                 <input id="input-wedding-active" type="checkbox" checked class="h-4 w-4 accent-[#535a45]" />
-                <span>Active (Show on Celebrations page)</span>
+                <span>Active</span>
               </label>
-
-              <button id="btn-save-wedding" type="submit" class="btn-olive min-h-[44px] rounded-sm px-6 py-2.5 text-xs">
+              <button id="btn-save-wedding" type="submit" class="btn-olive min-h-[40px] rounded-sm px-5 text-xs">
                 Save Wedding
               </button>
             </div>
           </form>
 
-          <div>
-            <h3 class="ink-secondary mb-3 text-xs font-bold uppercase tracking-[0.16em]">Configured Weddings</h3>
-            <div id="admin-weddings-list" class="space-y-3"></div>
-          </div>
+          <div id="admin-weddings-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- TAB 2: MANAGE EVENT FOLDERS -->
-        <div id="admin-tab-folders" class="hidden space-y-6">
-          <div class="editorial-card rounded-sm p-4 sm:p-5">
-            <label class="ink-secondary mb-1.5 block text-xs font-semibold uppercase tracking-wider">Select Wedding</label>
+        <!-- TAB 2: FOLDERS -->
+        <div id="admin-tab-folders" class="hidden space-y-5">
+          <div class="editorial-card rounded-sm p-4">
+            <label class="ink-secondary mb-1 block text-xs">Select Wedding</label>
             <select id="admin-folder-wedding-select" class="editorial-input"></select>
           </div>
 
-          <form id="form-folder" class="editorial-card rounded-sm p-4 sm:p-5">
-            <div class="mb-4 flex items-center justify-between">
-              <h3 id="folder-form-heading" class="font-editorial ink-primary text-lg uppercase tracking-wider">Add Event Folder</h3>
-              <button id="btn-reset-folder-form" type="button" class="ink-muted hidden text-xs underline">
-                Cancel Edit
-              </button>
+          <form id="form-folder" class="editorial-card rounded-sm p-4">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 id="folder-form-heading" class="text-xs font-semibold uppercase tracking-wider">Add Folder</h3>
+              <button id="btn-reset-folder-form" type="button" class="ink-muted hidden text-xs underline">Cancel</button>
             </div>
             <input type="hidden" id="folder-edit-id" value="" />
 
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label class="ink-secondary mb-1.5 block text-xs font-semibold uppercase tracking-wider">Event Name *</label>
-                <input id="input-folder-name" type="text" required placeholder="e.g. Haldi, Mehndi &amp; Sangeet, Baraat" class="editorial-input" />
+                <label class="ink-secondary mb-1 block text-xs">Event Name *</label>
+                <input id="input-folder-name" type="text" required placeholder="Haldi" class="editorial-input" />
               </div>
               <div>
-                <label class="ink-secondary mb-1.5 block text-xs font-semibold uppercase tracking-wider">Subtitle</label>
-                <input id="input-folder-subtitle" type="text" placeholder="e.g. Morning Sunshine &amp; Rituals" class="editorial-input" />
+                <label class="ink-secondary mb-1 block text-xs">Subtitle</label>
+                <input id="input-folder-subtitle" type="text" placeholder="Morning rituals" class="editorial-input" />
               </div>
               <div class="sm:col-span-2">
-                <label class="ink-secondary mb-1.5 block text-xs font-semibold uppercase tracking-wider">Google Drive Folder Link (or ID) *</label>
-                <input
-                  id="input-folder-drive-link"
-                  type="text"
-                  required
-                  placeholder="https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOp..."
-                  class="editorial-input"
-                />
-                <p id="extracted-folder-id-preview" class="ink-muted mt-1.5 text-[11px]">
-                  Paste a public Google Drive folder URL to automatically extract its Folder ID.
-                </p>
+                <label class="ink-secondary mb-1 block text-xs">Google Drive Folder Link *</label>
+                <input id="input-folder-drive-link" type="text" required placeholder="https://drive.google.com/drive/folders/..." class="editorial-input" />
+                <p id="extracted-folder-id-preview" class="ink-muted mt-1 text-[11px]">Paste Drive folder link to extract ID.</p>
               </div>
               <div>
-                <label class="ink-secondary mb-1.5 block text-xs font-semibold uppercase tracking-wider">Cover Photo Drive Link (Optional)</label>
+                <label class="ink-secondary mb-1 block text-xs">Cover Drive Link (Optional)</label>
                 <input id="input-folder-cover-link" type="text" placeholder="https://drive.google.com/file/d/..." class="editorial-input" />
               </div>
               <div>
-                <label class="ink-secondary mb-1.5 block text-xs font-semibold uppercase tracking-wider">Display Order</label>
+                <label class="ink-secondary mb-1 block text-xs">Order</label>
                 <input id="input-folder-order" type="number" min="0" value="1" class="editorial-input" />
               </div>
             </div>
 
-            <div class="mt-5 flex justify-end">
-              <button id="btn-save-folder" type="submit" class="btn-olive min-h-[44px] rounded-sm px-6 py-2.5 text-xs">
-                Save Event Folder
+            <div class="mt-4 flex justify-end">
+              <button id="btn-save-folder" type="submit" class="btn-olive min-h-[40px] rounded-sm px-5 text-xs">
+                Save Folder
               </button>
             </div>
           </form>
 
-          <div>
-            <h3 class="ink-secondary mb-3 text-xs font-bold uppercase tracking-[0.16em]">Event Folders</h3>
-            <div id="admin-folders-list" class="space-y-3"></div>
-          </div>
+          <div id="admin-folders-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- TAB 3: GUEST LOGS (VISITORS) -->
-        <div id="admin-tab-visitors" class="hidden space-y-5">
+        <!-- TAB 3: GUEST LOGS -->
+        <div id="admin-tab-visitors" class="hidden space-y-4">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div class="editorial-card rounded-sm p-4">
-              <p class="ink-muted text-[11px] font-semibold uppercase tracking-wider">Filter by Wedding</p>
-              <select id="admin-visitor-wedding-filter" class="editorial-input mt-1.5"></select>
+            <div class="editorial-card rounded-sm p-3">
+              <p class="ink-muted text-[11px] uppercase">Wedding</p>
+              <select id="admin-visitor-wedding-filter" class="editorial-input mt-1"></select>
             </div>
-            <div class="editorial-card rounded-sm p-4">
-              <p class="ink-muted text-[11px] font-semibold uppercase tracking-wider">Unique Guests</p>
-              <p id="stat-unique-guests" class="font-editorial ink-primary mt-1 text-3xl">0</p>
+            <div class="editorial-card rounded-sm p-3">
+              <p class="ink-muted text-[11px] uppercase">Unique Guests</p>
+              <p id="stat-unique-guests" class="font-editorial ink-primary mt-1 text-2xl">0</p>
             </div>
-            <div class="editorial-card rounded-sm p-4">
-              <p class="ink-muted text-[11px] font-semibold uppercase tracking-wider">Total Visits</p>
-              <p id="stat-total-visits" class="font-editorial ink-primary mt-1 text-3xl">0</p>
+            <div class="editorial-card rounded-sm p-3">
+              <p class="ink-muted text-[11px] uppercase">Total Visits</p>
+              <p id="stat-total-visits" class="font-editorial ink-primary mt-1 text-2xl">0</p>
             </div>
           </div>
 
-          <div>
-            <input
-              id="admin-visitor-search"
-              type="search"
-              placeholder="Search guest by name, Gmail, or wedding..."
-              class="editorial-input"
-            />
-          </div>
+          <input id="admin-visitor-search" type="search" placeholder="Search name or email..." class="editorial-input" />
 
           <div class="editorial-card overflow-x-auto rounded-sm">
-            <table class="w-full min-w-[560px] text-left text-xs sm:text-sm">
-              <thead class="border-b border-hairline text-[10px] uppercase tracking-[0.16em]">
+            <table class="w-full min-w-[520px] text-left text-xs">
+              <thead class="border-b border-hairline text-[10px] uppercase tracking-wider">
                 <tr class="ink-muted">
-                  <th class="px-4 py-3">Guest</th>
-                  <th class="px-4 py-3">Gmail ID</th>
-                  <th class="px-4 py-3">Wedding</th>
-                  <th class="px-4 py-3 text-center">Visits</th>
-                  <th class="px-4 py-3">Last Seen</th>
+                  <th class="px-3 py-2.5">Guest</th>
+                  <th class="px-3 py-2.5">Gmail</th>
+                  <th class="px-3 py-2.5">Wedding</th>
+                  <th class="px-3 py-2.5 text-center">Visits</th>
+                  <th class="px-3 py-2.5">Last Seen</th>
                 </tr>
               </thead>
               <tbody id="admin-visitors-tbody" class="divide-y divide-[var(--border-hairline)]"></tbody>
@@ -776,10 +494,8 @@
     </div>
   </div>
 
-  <!-- Toast Container -->
-  <div id="toast-container" class="pointer-events-none fixed right-4 top-16 z-[60] flex max-w-sm flex-col gap-2"></div>
+  <div id="toast-container" class="pointer-events-none fixed right-4 top-14 z-[60] flex max-w-xs flex-col gap-2"></div>
 
-  <!-- GSAP + ScrollTrigger + Lenis Smooth Scroll -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>

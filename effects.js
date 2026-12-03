@@ -1,9 +1,8 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js";
-
 /**
  * Motion & 3D Botanical Atmosphere Engine
  * - Lenis smooth scroll synchronized with GSAP ScrollTrigger
  * - Lightweight Three.js floating botanical motes + soft silk ribbon plane
+ *   (loaded asynchronously so a CDN/WebGL failure never blocks app startup)
  * - Respects prefers-reduced-motion and pauses during modals / background tabs
  */
 
@@ -85,7 +84,7 @@ export function resumeScrollAndScene() {
 // 2. Three.js Botanical Ambient Canvas (Mobile-safe DPR & Low Draw Calls)
 // ============================================================================
 
-function createSoftPetalTexture() {
+function createSoftPetalTexture(THREE) {
   const size = 64;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -107,13 +106,15 @@ function createSoftPetalTexture() {
   return texture;
 }
 
-function initThreeBackground() {
+async function initThreeBackground() {
   if (prefersReducedMotion) return;
   const canvas = document.getElementById("three-ambient-canvas");
   if (!canvas) return;
 
+  let THREE;
   let renderer;
   try {
+    THREE = await import("https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js");
     renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
@@ -154,7 +155,7 @@ function initThreeBackground() {
 
   const material = new THREE.PointsMaterial({
     size: isMobile ? 0.52 : 0.62,
-    map: createSoftPetalTexture(),
+    map: createSoftPetalTexture(THREE),
     vertexColors: true,
     transparent: true,
     opacity: 0.52,
@@ -367,44 +368,19 @@ export function animateViewEntrance(viewKey) {
     );
   }
 
-  // 3. Sage Details Band reveal via ScrollTrigger
-  if (ScrollTrigger && viewKey === "weddingFolders") {
-    const sageItems = rootEl.querySelectorAll(".band-sage > div > *");
-    if (sageItems.length > 0) {
-      const anim = gsap.fromTo(
-        sageItems,
-        { y: 20, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.6,
-          stagger: 0.08,
-          ease: "power2.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: rootEl.querySelector(".band-sage"),
-            start: "top 86%",
-            once: true
-          }
-        }
-      );
-      if (anim.scrollTrigger) activeScrollTriggers.push(anim.scrollTrigger);
-    }
-  }
-
-  // 4. Folder / Wedding Cards ScrollTrigger batch reveal
+  // 3. Folder / Wedding Cards ScrollTrigger batch reveal
   const cards = rootEl.querySelectorAll(".folder-card");
   if (cards.length > 0 && ScrollTrigger) {
-    gsap.set(cards, { opacity: 0, y: 24 });
+    gsap.set(cards, { opacity: 0, y: 20 });
     const batched = ScrollTrigger.batch(cards, {
-      start: "top 90%",
+      start: "top 92%",
       once: true,
       onEnter: (batch) => {
         gsap.to(batch, {
           opacity: 1,
           y: 0,
-          duration: 0.55,
-          stagger: 0.08,
+          duration: 0.45,
+          stagger: 0.06,
           ease: "power2.out",
           clearProps: "transform,opacity"
         });
