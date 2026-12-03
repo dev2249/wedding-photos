@@ -32,6 +32,15 @@ import {
   OWNER_EMAILS,
   APP_SETTINGS
 } from "./config.js";
+import {
+  initEffects,
+  syncEffectsTheme,
+  pauseScrollAndScene,
+  resumeScrollAndScene,
+  scrollToTopImmediate,
+  animateViewEntrance,
+  animateMediaBatch
+} from "./effects.js";
 
 // ============================================================================
 // 1. State & Initialization
@@ -108,12 +117,12 @@ function showToast(message, type = "info") {
   const toast = document.createElement("div");
   const borderClass =
     type === "error"
-      ? "border-rose-400/40 text-rose-100"
+      ? "border-rose-600/45 text-rose-700 dark:text-rose-200"
       : type === "success"
-      ? "border-emerald-400/40 text-emerald-100"
-      : "border-gold-400/35 text-slate-100";
+      ? "border-emerald-700/40 text-emerald-800 dark:text-emerald-200"
+      : "border-hairline ink-primary";
 
-  toast.className = `glass-modal pointer-events-auto rounded-xl border ${borderClass} px-4 py-3 text-xs font-medium shadow-xl transition-all duration-300 sm:text-sm`;
+  toast.className = `editorial-modal pointer-events-auto rounded-sm border ${borderClass} px-4 py-3 text-xs font-medium shadow-xl transition-all duration-300 sm:text-sm`;
   toast.textContent = message;
   container.appendChild(toast);
 
@@ -135,6 +144,10 @@ function showView(viewKey) {
   });
   if (viewKey !== "folderMedia") {
     exitSelectMode();
+  }
+  if (viewKey !== "loading") {
+    scrollToTopImmediate();
+    requestAnimationFrame(() => animateViewEntrance(viewKey));
   }
 }
 
@@ -469,7 +482,7 @@ function updateHeaderUI() {
   userMenu.classList.add("flex");
   $("user-avatar").src =
     user.photoURL ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || "Guest")}&background=d4a64a&color=07070c`;
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || "Guest")}&background=535a45&color=fbf8f3`;
   $("user-name").textContent = user.displayName || user.email || "Guest";
 
   if (state.isOwner) {
@@ -595,40 +608,39 @@ function openWeddingSelector({ pushHistory = true } = {}) {
     activeWeddings.forEach((wedding) => {
       const card = document.createElement("button");
       card.type = "button";
-      card.className = "folder-card group flex flex-col overflow-hidden rounded-3xl text-left";
+      card.className = "folder-card group flex flex-col overflow-hidden rounded-sm text-left";
 
       const coverHtml = wedding.coverDriveId
         ? `<img src="${escapeHtml(getDriveThumbnailUrl(wedding.coverDriveId, "w800"))}" alt="${escapeHtml(
             wedding.coupleNames || wedding.title
           )}" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />`
         : `<div class="folder-cover-placeholder flex h-full w-full items-center justify-center">
-             <span class="folder-placeholder-icon font-display text-4xl">✦</span>
+             <span class="folder-placeholder-icon font-editorial text-4xl">✦</span>
            </div>`;
 
       card.innerHTML = `
-        <div class="folder-cover-stage relative h-48 w-full overflow-hidden">
+        <div class="folder-cover-stage relative h-52 w-full overflow-hidden">
           ${coverHtml}
-          <div class="folder-cover-scrim absolute inset-0 bg-gradient-to-t from-[#07070c] via-black/25 to-transparent"></div>
-          <span class="photo-overlay-badge absolute right-3 top-3 rounded-full border border-gold-400/35 bg-black/65 px-3 py-1 text-[11px] font-medium text-gold-300">
+          <span class="photo-overlay-badge absolute right-3 top-3 rounded-sm px-2.5 py-1 text-[10px] font-semibold uppercase">
             ${escapeHtml(wedding.date || "Celebration")}
           </span>
         </div>
         <div class="flex flex-1 flex-col justify-between p-5">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-gold-300">${escapeHtml(
+            <p class="ink-muted text-[10px] font-bold uppercase tracking-[0.2em]">${escapeHtml(
               wedding.title || "Wedding Gallery"
             )}</p>
-            <h2 class="font-display mt-1 text-2xl font-semibold text-white sm:text-3xl">${escapeHtml(
+            <h2 class="font-editorial ink-primary mt-1.5 text-2xl font-normal uppercase tracking-[0.08em]">${escapeHtml(
               wedding.coupleNames || wedding.id
             )}</h2>
             ${
               wedding.venue
-                ? `<p class="mt-1.5 text-xs text-slate-400">${escapeHtml(wedding.venue)}</p>`
+                ? `<p class="ink-secondary mt-1.5 text-xs">${escapeHtml(wedding.venue)}</p>`
                 : ""
             }
           </div>
-          <div class="mt-5 flex items-center justify-between border-t border-white/10 pt-3 text-xs font-semibold text-gold-300">
-            <span>Enter Celebration</span>
+          <div class="ink-accent mt-5 flex items-center justify-between border-t border-hairline pt-3 text-[11px] font-semibold uppercase tracking-[0.16em]">
+            <span>Open Gallery</span>
             <span class="transition-transform group-hover:translate-x-1">→</span>
           </div>
         </div>
@@ -693,15 +705,25 @@ function renderWeddingFoldersView() {
   const wedding = state.activeWedding;
   if (!wedding) return;
 
-  $("wedding-title").textContent = wedding.coupleNames || wedding.title || "Wedding Celebration";
-  $("wedding-couple").textContent = wedding.title && wedding.coupleNames ? wedding.title : "";
-  $("wedding-date-badge").textContent = wedding.date || "Wedding Archive";
-  const venueBadge = $("wedding-venue-badge");
-  if (wedding.venue) {
-    venueBadge.textContent = wedding.venue;
-    venueBadge.classList.remove("hidden");
+  const coupleDisplay = wedding.coupleNames || wedding.title || "Wedding Celebration";
+  const coupleSplitMatch = coupleDisplay.match(/^(.+?)\s*(?:&|\band\b)\s*(.+)$/i);
+  const titleEl = $("wedding-title");
+  if (coupleSplitMatch) {
+    titleEl.innerHTML = `
+      <span class="block">${escapeHtml(coupleSplitMatch[1].trim())}</span>
+      <span class="font-script ink-secondary my-1 block text-3xl font-normal normal-case tracking-normal sm:text-4xl">and</span>
+      <span class="block">${escapeHtml(coupleSplitMatch[2].trim())}</span>
+    `;
   } else {
-    venueBadge.classList.add("hidden");
+    titleEl.textContent = coupleDisplay;
+  }
+
+  $("wedding-couple").textContent = wedding.title && wedding.coupleNames ? wedding.title : "Together in celebration";
+  $("wedding-date-badge").textContent = wedding.date || "Wedding Archive";
+  $("wedding-venue-badge").textContent = wedding.venue || "Private Celebration";
+  const folderCountEl = $("wedding-folder-count");
+  if (folderCountEl) {
+    folderCountEl.textContent = `${state.folders.length} ${state.folders.length === 1 ? "Album" : "Albums"}`;
   }
 
   const grid = $("folders-grid");
@@ -716,7 +738,7 @@ function renderWeddingFoldersView() {
     state.folders.forEach((folder) => {
       const card = document.createElement("button");
       card.type = "button";
-      card.className = "folder-card group flex flex-col overflow-hidden rounded-3xl text-left";
+      card.className = "folder-card group flex flex-col overflow-hidden rounded-sm text-left";
 
       const countElId = `folder-count-${folder.id}`;
       const coverWrapId = `folder-cover-${folder.id}`;
@@ -726,31 +748,30 @@ function renderWeddingFoldersView() {
             folder.name
           )}" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />`
         : `<div class="folder-cover-placeholder flex h-full w-full items-center justify-center">
-             <svg class="folder-placeholder-icon h-11 w-11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.35">
+             <svg class="folder-placeholder-icon h-11 w-11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.3">
                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
              </svg>
            </div>`;
 
       card.innerHTML = `
-        <div class="folder-cover-stage relative h-48 w-full overflow-hidden sm:h-52">
+        <div class="folder-cover-stage relative h-52 w-full overflow-hidden">
           <div id="${escapeHtml(coverWrapId)}" class="h-full w-full">${initialCoverHtml}</div>
-          <div class="folder-cover-scrim absolute inset-0 bg-gradient-to-t from-[#07070c] via-black/20 to-transparent"></div>
           <span
             id="${escapeHtml(countElId)}"
-            class="photo-overlay-badge absolute right-3 top-3 rounded-full border border-white/15 bg-black/65 px-3 py-1 text-[11px] font-semibold text-gold-300"
+            class="photo-overlay-badge absolute right-3 top-3 rounded-sm px-2.5 py-1 text-[10px] font-semibold uppercase"
           >
             Syncing...
           </span>
         </div>
         <div class="flex flex-1 flex-col justify-between p-5">
           <div>
-            <h3 class="font-display text-2xl font-semibold text-white sm:text-3xl">${escapeHtml(folder.name)}</h3>
-            <p class="mt-1 text-xs text-slate-400 sm:text-sm">${escapeHtml(
+            <h3 class="font-editorial ink-primary text-2xl font-normal uppercase tracking-[0.1em]">${escapeHtml(folder.name)}</h3>
+            <p class="ink-muted mt-1 text-xs sm:text-sm">${escapeHtml(
               folder.subtitle || "Photos & Videos"
             )}</p>
           </div>
-          <div class="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-xs font-medium text-gold-300">
-            <span>Open Album</span>
+          <div class="ink-accent mt-4 flex items-center justify-between border-t border-hairline pt-3 text-[11px] font-semibold uppercase tracking-[0.16em]">
+            <span>View Album</span>
             <span class="transition-transform group-hover:translate-x-1">→</span>
           </div>
         </div>
@@ -836,7 +857,6 @@ async function openFolderMedia(folder, forceRefresh = false) {
   // Render lightweight skeleton placeholders
   renderMediaSkeletons(12);
   showView("folderMedia");
-  window.scrollTo({ top: 0, behavior: "smooth" });
 
   try {
     const files = await fetchDriveFolderFiles(folder.driveFolderId, forceRefresh);
@@ -880,6 +900,7 @@ function renderNextMediaBatch() {
   const slice = state.folderFiles.slice(start, end);
 
   const frag = document.createDocumentFragment();
+  const newTiles = [];
 
   slice.forEach((file, idxOffset) => {
     const absoluteIndex = start + idxOffset;
@@ -888,7 +909,7 @@ function renderNextMediaBatch() {
 
     // Performance Rule: NO backdrop-filter on .media-tile or children!
     const tile = document.createElement("div");
-    tile.className = "media-tile group relative aspect-[4/5] cursor-pointer rounded-2xl";
+    tile.className = "media-tile group relative aspect-[4/5] cursor-pointer rounded-[3px]";
     tile.dataset.fileId = file.id;
     tile.dataset.index = String(absoluteIndex);
 
@@ -939,10 +960,12 @@ function renderNextMediaBatch() {
     });
 
     frag.appendChild(tile);
+    newTiles.push(tile);
   });
 
   grid.appendChild(frag);
   state.renderedCount = end;
+  requestAnimationFrame(() => animateMediaBatch(newTiles));
 
   const remaining = state.folderFiles.length - state.renderedCount;
   const loadMoreWrap = $("load-more-wrap");
@@ -972,7 +995,8 @@ function toggleSelectMode() {
   }
 
   $("toggle-select-label").textContent = "Done Selecting";
-  $("btn-toggle-select").classList.add("border-gold-400/60", "text-gold-300");
+  $("btn-toggle-select").classList.add("btn-olive");
+  $("btn-toggle-select").classList.remove("btn-paper");
   $("bulk-action-bar").classList.remove("hidden");
 
   document.querySelectorAll("#media-grid .select-ring").forEach((ring) => {
@@ -986,7 +1010,8 @@ function exitSelectMode() {
   state.selectMode = false;
   state.selectedIds.clear();
   $("toggle-select-label").textContent = "Select Multiple";
-  $("btn-toggle-select").classList.remove("border-gold-400/60", "text-gold-300");
+  $("btn-toggle-select").classList.remove("btn-olive");
+  $("btn-toggle-select").classList.add("btn-paper");
   $("bulk-action-bar").classList.add("hidden");
 
   document.querySelectorAll("#media-grid .media-tile").forEach((tile) => {
@@ -1079,6 +1104,7 @@ function openLightbox(index) {
   modal.classList.remove("hidden");
   modal.classList.add("flex");
   document.body.style.overflow = "hidden";
+  pauseScrollAndScene();
 
   renderLightboxItem();
 }
@@ -1089,6 +1115,7 @@ function closeLightbox() {
   modal.classList.remove("flex");
   $("lightbox-stage").innerHTML = "";
   document.body.style.overflow = "";
+  resumeScrollAndScene();
   state.lightboxIndex = -1;
 }
 
@@ -1188,6 +1215,7 @@ function openOwnerConsole(initialTab = "weddings") {
   modal.classList.remove("hidden");
   modal.classList.add("flex");
   document.body.style.overflow = "hidden";
+  pauseScrollAndScene();
 
   switchAdminTab(initialTab);
   refreshAdminWeddingLists();
@@ -1199,6 +1227,7 @@ function closeOwnerConsole() {
   modal.classList.add("hidden");
   modal.classList.remove("flex");
   document.body.style.overflow = "";
+  resumeScrollAndScene();
 
   if (state.visitorsUnsubscribe) {
     state.visitorsUnsubscribe();
@@ -1210,8 +1239,8 @@ function switchAdminTab(tabName) {
   document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
     const active = btn.dataset.adminTab === tabName;
     btn.className = active
-      ? "admin-tab-btn btn-gold rounded-xl px-4 py-2 text-xs font-semibold sm:text-sm"
-      : "admin-tab-btn btn-glass rounded-xl px-4 py-2 text-xs font-semibold text-slate-300 sm:text-sm";
+      ? "admin-tab-btn btn-olive shrink-0 rounded-sm px-4 py-2 text-xs font-semibold uppercase tracking-wider"
+      : "admin-tab-btn btn-paper shrink-0 rounded-sm px-4 py-2 text-xs font-semibold uppercase tracking-wider";
   });
 
   ["weddings", "folders", "visitors"].forEach((t) => {
@@ -1291,39 +1320,39 @@ function renderAdminWeddingsList() {
   container.innerHTML = "";
 
   if (state.weddings.length === 0) {
-    container.innerHTML = `<p class="rounded-2xl border border-white/10 p-6 text-center text-xs text-slate-400">No weddings added yet.</p>`;
+    container.innerHTML = `<p class="editorial-card ink-muted rounded-sm p-6 text-center text-xs">No weddings added yet.</p>`;
     return;
   }
 
   state.weddings.forEach((w) => {
     const row = document.createElement("div");
     row.className =
-      "flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:flex-row sm:items-center";
+      "editorial-card flex flex-col justify-between gap-3 rounded-sm p-4 sm:flex-row sm:items-center";
 
     const statusBadge =
       w.active !== false
-        ? `<span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">Active</span>`
-        : `<span class="rounded-full bg-slate-500/20 px-2 py-0.5 text-[10px] font-semibold text-slate-300">Hidden</span>`;
+        ? `<span class="rounded-sm bg-emerald-700/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-700 dark:text-emerald-300">Active</span>`
+        : `<span class="rounded-sm bg-stone-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase ink-muted">Hidden</span>`;
 
     row.innerHTML = `
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="font-semibold text-white">${escapeHtml(w.coupleNames || w.title)}</span>
-          <code class="rounded bg-black/50 px-2 py-0.5 text-[11px] text-gold-300">?wedding=${escapeHtml(w.id)}</code>
+          <span class="ink-primary font-semibold">${escapeHtml(w.coupleNames || w.title)}</span>
+          <code class="ink-accent rounded-sm border border-hairline px-2 py-0.5 text-[11px]">?wedding=${escapeHtml(w.id)}</code>
           ${statusBadge}
         </div>
-        <p class="mt-1 truncate text-xs text-slate-400">
+        <p class="ink-muted mt-1 truncate text-xs">
           ${escapeHtml(w.title)} • ${escapeHtml(w.date)}${w.venue ? ` • ${escapeHtml(w.venue)}` : ""}
         </p>
       </div>
       <div class="flex flex-wrap shrink-0 items-center gap-2">
-        <button type="button" data-action="copy-qr" class="btn-glass rounded-xl px-3 py-1.5 text-xs font-medium text-gold-300">
+        <button type="button" data-action="copy-qr" class="btn-paper min-h-[38px] rounded-sm px-3 py-1.5 text-xs font-semibold">
           Copy QR Link
         </button>
-        <button type="button" data-action="edit" class="btn-glass rounded-xl px-3 py-1.5 text-xs font-medium">
+        <button type="button" data-action="edit" class="btn-paper min-h-[38px] rounded-sm px-3 py-1.5 text-xs font-medium">
           Edit
         </button>
-        <button type="button" data-action="delete" class="rounded-xl border border-rose-400/25 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-500/20">
+        <button type="button" data-action="delete" class="min-h-[38px] rounded-sm border border-rose-700/30 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-500/20 dark:text-rose-200">
           Delete
         </button>
       </div>
@@ -1435,9 +1464,9 @@ $("input-folder-drive-link").addEventListener("input", (e) => {
   const id = extractDriveId(e.target.value);
   const preview = $("extracted-folder-id-preview");
   if (id) {
-    preview.innerHTML = `Extracted Folder ID: <code class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-emerald-300">${escapeHtml(id)}</code>`;
+    preview.innerHTML = `Extracted Folder ID: <code class="rounded-sm bg-emerald-700/15 px-1.5 py-0.5 text-emerald-700 dark:text-emerald-300">${escapeHtml(id)}</code>`;
   } else if (e.target.value.trim()) {
-    preview.innerHTML = `<span class="text-rose-300">Could not detect a valid Google Drive Folder ID yet.</span>`;
+    preview.innerHTML = `<span class="text-rose-700 dark:text-rose-300">Could not detect a valid Google Drive Folder ID yet.</span>`;
   } else {
     preview.textContent = "Paste a public Google Drive folder URL to automatically extract its Folder ID.";
   }
@@ -1465,7 +1494,7 @@ async function loadAdminFoldersForSelectedWedding() {
   const listEl = $("admin-folders-list");
 
   if (!weddingId) {
-    listEl.innerHTML = `<p class="rounded-2xl border border-white/10 p-6 text-center text-xs text-slate-400">Create a wedding first to add event folders.</p>`;
+    listEl.innerHTML = `<p class="editorial-card ink-muted rounded-sm p-6 text-center text-xs">Create a wedding first to add event folders.</p>`;
     return;
   }
 
@@ -1474,32 +1503,32 @@ async function loadAdminFoldersForSelectedWedding() {
   listEl.innerHTML = "";
 
   if (folders.length === 0) {
-    listEl.innerHTML = `<p class="rounded-2xl border border-white/10 p-6 text-center text-xs text-slate-400">No event folders for this wedding yet.</p>`;
+    listEl.innerHTML = `<p class="editorial-card ink-muted rounded-sm p-6 text-center text-xs">No event folders for this wedding yet.</p>`;
     return;
   }
 
   folders.forEach((f) => {
     const row = document.createElement("div");
     row.className =
-      "flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:flex-row sm:items-center";
+      "editorial-card flex flex-col justify-between gap-3 rounded-sm p-4 sm:flex-row sm:items-center";
     row.innerHTML = `
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-gold-300">#${escapeHtml(
+          <span class="ink-accent rounded-sm border border-hairline px-2 py-0.5 text-[11px] font-semibold">#${escapeHtml(
             String(f.order ?? 1)
           )}</span>
-          <span class="font-semibold text-white">${escapeHtml(f.name)}</span>
-          <code class="rounded bg-black/50 px-2 py-0.5 text-[11px] text-slate-300">${escapeHtml(
+          <span class="ink-primary font-semibold">${escapeHtml(f.name)}</span>
+          <code class="ink-muted rounded-sm border border-hairline px-2 py-0.5 text-[11px]">${escapeHtml(
             f.driveFolderId
           )}</code>
         </div>
-        <p class="mt-1 truncate text-xs text-slate-400">${escapeHtml(f.subtitle || "No subtitle")}</p>
+        <p class="ink-muted mt-1 truncate text-xs">${escapeHtml(f.subtitle || "No subtitle")}</p>
       </div>
       <div class="flex shrink-0 items-center gap-2">
-        <button type="button" data-action="edit" class="btn-glass rounded-xl px-3 py-1.5 text-xs font-medium">
+        <button type="button" data-action="edit" class="btn-paper min-h-[38px] rounded-sm px-3 py-1.5 text-xs font-medium">
           Edit
         </button>
-        <button type="button" data-action="delete" class="rounded-xl border border-rose-400/25 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-500/20">
+        <button type="button" data-action="delete" class="min-h-[38px] rounded-sm border border-rose-700/30 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-500/20 dark:text-rose-200">
           Delete
         </button>
       </div>
@@ -1635,33 +1664,33 @@ function renderVisitorsTable() {
   tbody.innerHTML = "";
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">No guest visits match this filter yet.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5" class="ink-muted px-4 py-8 text-center">No guest visits match this filter yet.</td></tr>`;
     return;
   }
 
   filtered.forEach((v) => {
     const tr = document.createElement("tr");
-    tr.className = "hover:bg-white/[0.02]";
+    tr.className = "transition hover:bg-black/[0.03] dark:hover:bg-white/[0.03]";
 
     const avatar =
       v.photoURL ||
-      `https://ui-avatars.com/api/?name=${encodeURIComponent(v.name || "G")}&background=d4a64a&color=07070c`;
+      `https://ui-avatars.com/api/?name=${encodeURIComponent(v.name || "G")}&background=535a45&color=fbf8f3`;
 
     tr.innerHTML = `
       <td class="px-4 py-3">
         <div class="flex items-center gap-2.5">
-          <img src="${escapeHtml(avatar)}" alt="" class="h-8 w-8 rounded-full object-cover ring-1 ring-white/15" referrerpolicy="no-referrer" />
-          <span class="font-medium text-white">${escapeHtml(v.name || "Guest")}</span>
+          <img src="${escapeHtml(avatar)}" alt="" class="h-8 w-8 rounded-full object-cover border border-hairline" referrerpolicy="no-referrer" />
+          <span class="ink-primary font-medium">${escapeHtml(v.name || "Guest")}</span>
         </div>
       </td>
-      <td class="px-4 py-3 text-slate-300">${escapeHtml(v.email || "—")}</td>
+      <td class="ink-secondary px-4 py-3">${escapeHtml(v.email || "—")}</td>
       <td class="px-4 py-3">
-        <span class="rounded-full border border-gold-400/25 bg-gold-400/10 px-2.5 py-0.5 text-[11px] font-medium text-gold-300">
+        <span class="ink-accent rounded-sm border border-hairline px-2.5 py-0.5 text-[11px] font-medium">
           ${escapeHtml(v.weddingId || "—")}
         </span>
       </td>
-      <td class="px-4 py-3 text-center font-semibold text-white">${escapeHtml(String(v.visitCount || 1))}</td>
-      <td class="px-4 py-3 text-xs text-slate-400">${escapeHtml(formatTimestamp(v.lastSeen))}</td>
+      <td class="ink-primary px-4 py-3 text-center font-semibold">${escapeHtml(String(v.visitCount || 1))}</td>
+      <td class="ink-muted px-4 py-3 text-xs">${escapeHtml(formatTimestamp(v.lastSeen))}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -1714,8 +1743,9 @@ function applyTheme(mode) {
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute("content", isDark ? "#07070c" : "#f6efe6");
+    metaTheme.setAttribute("content", isDark ? "#111510" : "#fbf8f3");
   }
+  syncEffectsTheme(isDark);
 
   const iconEl = $("theme-switcher-icon");
   const labelEl = $("theme-switcher-label");
@@ -1779,6 +1809,7 @@ window.addEventListener("popstate", () => {
 
 async function bootstrap() {
   initThemeSwitcher();
+  initEffects();
 
   // 1. Always check In-App Browser / WebView BEFORE showing Google Sign-In
   const webview = detectInAppBrowser();
